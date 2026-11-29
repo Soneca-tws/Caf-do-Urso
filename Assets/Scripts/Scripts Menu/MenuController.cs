@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using TMPro;
 using PrimeTween;
 
@@ -22,8 +23,11 @@ public class MenuController : MonoBehaviour
     public Button botaoFecharOpcoes;
 
     [Header("Controles de Opções (Opcional)")]
-    public Slider sliderVolume;
-    public TextMeshProUGUI textoVolume;
+    [FormerlySerializedAs("sliderVolume")]
+    public Slider sliderVolumeMusica;
+    public TextMeshProUGUI textoVolumeMusica;
+    public Slider sliderVolumeSFX;
+    public TextMeshProUGUI textoVolumeSFX;
     public Slider sliderSensibilidade;
     public TextMeshProUGUI textoSensibilidade;
     public Toggle toggleTelaCheia;
@@ -41,13 +45,13 @@ public class MenuController : MonoBehaviour
     private Tween tweenJanela;
     private Tween tweenFundo;
 
-    private const string PREF_VOLUME = "VolumeGeral";
+    private const string PREF_VOLUME_MUSICA = "VolumeMusica";
+    private const string PREF_VOLUME_SFX = "VolumeSFX";
     private const string PREF_SENSIBILIDADE = "SensibilidadeMouse";
     private const string PREF_TELA_CHEIA = "TelaCheia";
 
     private void Start()
     {
-        // Cria automaticamente a janelinha placeholder caso você ainda não tenha montado a de Créditos
         if (painelCreditos == null)
         {
             CriarPlaceholderCreditos();
@@ -57,7 +61,6 @@ public class MenuController : MonoBehaviour
         ConfigurarControlesOpcoes();
         PrepararEstadoInicial();
 
-        // Animação de entrada do Menu Principal
         if (titulo != null)
             Tween.UIAnchoredPosition(titulo, new Vector2(0f, 150f), duration: 1.2f, ease: Ease.OutBounce);
 
@@ -122,20 +125,39 @@ public class MenuController : MonoBehaviour
     // ================= CONTROLES DE OPÇÕES =================
     private void ConfigurarControlesOpcoes()
     {
-        float volumeSalvo = PlayerPrefs.GetFloat(PREF_VOLUME, 1f);
+        float volumeMusicaSalvo = AudioManager.Instance != null
+            ? AudioManager.Instance.VolumeMusica
+            : PlayerPrefs.GetFloat(PREF_VOLUME_MUSICA, 0.7f);
+
+        float volumeSFXSalvo = AudioManager.Instance != null
+            ? AudioManager.Instance.VolumeSFX
+            : PlayerPrefs.GetFloat(PREF_VOLUME_SFX, 1f);
+
         float sensibilidadeSalva = PlayerPrefs.GetFloat(PREF_SENSIBILIDADE, 1f);
         bool telaCheiaSalva = PlayerPrefs.GetInt(PREF_TELA_CHEIA, Screen.fullScreen ? 1 : 0) == 1;
 
-        AudioListener.volume = volumeSalvo;
         Screen.fullScreen = telaCheiaSalva;
 
-        if (sliderVolume != null)
+        if (sliderVolumeMusica != null)
         {
-            sliderVolume.minValue = 0f;
-            sliderVolume.maxValue = 1f;
-            sliderVolume.value = volumeSalvo;
-            AtualizarTextoVolume(volumeSalvo);
-            sliderVolume.onValueChanged.AddListener(AoMudarVolume);
+            sliderVolumeMusica.minValue = 0f;
+            sliderVolumeMusica.maxValue = 1f;
+            sliderVolumeMusica.value = volumeMusicaSalvo;
+            AtualizarTextoVolumeMusica(volumeMusicaSalvo);
+
+            sliderVolumeMusica.onValueChanged.RemoveListener(AoMudarVolumeMusica);
+            sliderVolumeMusica.onValueChanged.AddListener(AoMudarVolumeMusica);
+        }
+
+        if (sliderVolumeSFX != null)
+        {
+            sliderVolumeSFX.minValue = 0f;
+            sliderVolumeSFX.maxValue = 1f;
+            sliderVolumeSFX.value = volumeSFXSalvo;
+            AtualizarTextoVolumeSFX(volumeSFXSalvo);
+
+            sliderVolumeSFX.onValueChanged.RemoveListener(AoMudarVolumeSFX);
+            sliderVolumeSFX.onValueChanged.AddListener(AoMudarVolumeSFX);
         }
 
         if (sliderSensibilidade != null)
@@ -144,22 +166,47 @@ public class MenuController : MonoBehaviour
             sliderSensibilidade.maxValue = 3f;
             sliderSensibilidade.value = sensibilidadeSalva;
             AtualizarTextoSensibilidade(sensibilidadeSalva);
+
+            sliderSensibilidade.onValueChanged.RemoveListener(AoMudarSensibilidade);
             sliderSensibilidade.onValueChanged.AddListener(AoMudarSensibilidade);
         }
 
         if (toggleTelaCheia != null)
         {
             toggleTelaCheia.isOn = telaCheiaSalva;
+            toggleTelaCheia.onValueChanged.RemoveListener(AoMudarTelaCheia);
             toggleTelaCheia.onValueChanged.AddListener(AoMudarTelaCheia);
         }
     }
 
-    public void AoMudarVolume(float valor)
+    public void AoMudarVolumeMusica(float valor)
     {
-        AudioListener.volume = valor;
-        PlayerPrefs.SetFloat(PREF_VOLUME, valor);
-        PlayerPrefs.Save();
-        AtualizarTextoVolume(valor);
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.DefinirVolumeMusica(valor);
+        }
+        else
+        {
+            PlayerPrefs.SetFloat(PREF_VOLUME_MUSICA, valor);
+            PlayerPrefs.Save();
+        }
+
+        AtualizarTextoVolumeMusica(valor);
+    }
+
+    public void AoMudarVolumeSFX(float valor)
+    {
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.DefinirVolumeSFX(valor);
+        }
+        else
+        {
+            PlayerPrefs.SetFloat(PREF_VOLUME_SFX, valor);
+            PlayerPrefs.Save();
+        }
+
+        AtualizarTextoVolumeSFX(valor);
     }
 
     public void AoMudarSensibilidade(float valor)
@@ -176,10 +223,16 @@ public class MenuController : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    private void AtualizarTextoVolume(float valor)
+    private void AtualizarTextoVolumeMusica(float valor)
     {
-        if (textoVolume != null)
-            textoVolume.text = Mathf.RoundToInt(valor * 100f) + "%";
+        if (textoVolumeMusica != null)
+            textoVolumeMusica.text = Mathf.RoundToInt(valor * 100f) + "%";
+    }
+
+    private void AtualizarTextoVolumeSFX(float valor)
+    {
+        if (textoVolumeSFX != null)
+            textoVolumeSFX.text = Mathf.RoundToInt(valor * 100f) + "%";
     }
 
     private void AtualizarTextoSensibilidade(float valor)
@@ -218,7 +271,6 @@ public class MenuController : MonoBehaviour
         FecharJanelaSobreposta(painelCreditos, canvasGroupCreditos);
     }
 
-    // Método único caso prefira ligar qualquer botão "X" diretamente no OnClick()
     public void BotaoFecharJanelaAtiva()
     {
         if (painelOpcoes != null && painelOpcoes.gameObject.activeSelf)
@@ -322,7 +374,6 @@ public class MenuController : MonoBehaviour
 
         CanvasGroup cgJanela = janelaObj.GetComponent<CanvasGroup>();
 
-        // Botão "X" no canto superior direito
         GameObject btnObj = new GameObject("BotaoFecharX", typeof(RectTransform), typeof(Image), typeof(Button));
         btnObj.transform.SetParent(janelaObj.transform, false);
         RectTransform rectBtn = btnObj.GetComponent<RectTransform>();
@@ -351,7 +402,6 @@ public class MenuController : MonoBehaviour
         tmpBtn.alignment = TextAlignmentOptions.Center;
         tmpBtn.color = Color.white;
 
-        // Título
         GameObject tituloObj = new GameObject("TituloCreditos", typeof(RectTransform), typeof(TextMeshProUGUI));
         tituloObj.transform.SetParent(janelaObj.transform, false);
         RectTransform rectTitulo = tituloObj.GetComponent<RectTransform>();
@@ -367,7 +417,6 @@ public class MenuController : MonoBehaviour
         tmpTitulo.alignment = TextAlignmentOptions.Center;
         tmpTitulo.color = Color.white;
 
-        // Lista Placeholder
         GameObject listaObj = new GameObject("ListaCreditos", typeof(RectTransform), typeof(TextMeshProUGUI));
         listaObj.transform.SetParent(janelaObj.transform, false);
         RectTransform rectLista = listaObj.GetComponent<RectTransform>();
