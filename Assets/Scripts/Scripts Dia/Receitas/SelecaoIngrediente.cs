@@ -8,8 +8,13 @@ public class SelecaoIngrediente : MonoBehaviour
     public bool isBase;
 
     [Header("Feedback de Seleção")]
-    public float alturaSelecionado = 0.4f;
+    [Tooltip("Altura que o objeto sobe ao ser selecionado (valores entre 0.08 e 0.15 ficam bem próximos da prateleira).")]
+    public float alturaSelecionado = 0.12f;
     [SerializeField] private float duracaoMovimento = 0.22f;
+
+    [Header("Flutuação Enquanto Selecionado")]
+    [SerializeField] private float amplitudeFlutuacao = 0.02f;
+    [SerializeField] private float duracaoFlutuacao = 0.85f;
 
     [Header("Inspeção")]
     [TextArea(2, 4)]
@@ -18,10 +23,13 @@ public class SelecaoIngrediente : MonoBehaviour
     private bool selecionado = false;
     private Vector3 posicaoOriginal;
     private Tween tweenPosicao;
+    private Tween tweenFlutuacao;
+    private EfeitoHover efeitoHover;
 
     private void Start()
     {
         posicaoOriginal = transform.localPosition;
+        efeitoHover = GetComponent<EfeitoHover>();
     }
 
     private void OnMouseDown()
@@ -38,13 +46,26 @@ public class SelecaoIngrediente : MonoBehaviour
 
             selecionado = true;
 
-            if (tweenPosicao.isAlive) tweenPosicao.Stop();
+            if (efeitoHover != null)
+            {
+                efeitoHover.AnimarSelecao();
+            }
+
+            PararTweens();
+            float alturaAlvo = posicaoOriginal.y + alturaSelecionado;
+
             tweenPosicao = Tween.LocalPositionY(
                 transform,
-                posicaoOriginal.y + alturaSelecionado,
+                alturaAlvo,
                 duracaoMovimento,
                 Ease.OutBack
-            );
+            ).OnComplete(() =>
+            {
+                if (selecionado)
+                {
+                    IniciarFlutuacaoSelecionado(alturaAlvo);
+                }
+            });
         }
         else
         {
@@ -53,12 +74,27 @@ public class SelecaoIngrediente : MonoBehaviour
         }
     }
 
+    private void IniciarFlutuacaoSelecionado(float alturaBase)
+    {
+        if (tweenFlutuacao.isAlive) tweenFlutuacao.Stop();
+
+        tweenFlutuacao = Tween.LocalPositionY(
+            transform,
+            alturaBase - amplitudeFlutuacao,
+            alturaBase + amplitudeFlutuacao,
+            duracaoFlutuacao,
+            Ease.InOutSine,
+            cycles: -1,
+            cycleMode: CycleMode.Yoyo
+        );
+    }
+
     // Chamado ao clicar novamente para desmarcar ou quando o ReceitaManager finaliza o pedido
     public void ResetarVisual()
     {
         selecionado = false;
+        PararTweens();
 
-        if (tweenPosicao.isAlive) tweenPosicao.Stop();
         tweenPosicao = Tween.LocalPosition(
             transform,
             posicaoOriginal,
@@ -67,9 +103,15 @@ public class SelecaoIngrediente : MonoBehaviour
         );
     }
 
-    private void OnDisable()
+    private void PararTweens()
     {
         if (tweenPosicao.isAlive) tweenPosicao.Stop();
+        if (tweenFlutuacao.isAlive) tweenFlutuacao.Stop();
+    }
+
+    private void OnDisable()
+    {
+        PararTweens();
     }
 
     private void OnMouseEnter()

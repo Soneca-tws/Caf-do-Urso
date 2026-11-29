@@ -2370,8 +2370,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TurnoDiaManager
   dialogoInterludio: {fileID: 11400000, guid: 554f49e25a5f13e43b3b313a6943885a, type: 2}
   dialogueRunner: {fileID: 1700102700}
-  cameraTransition: {fileID: 0}
-  atrasoInicioInterludio: 0.35
+  cameraTransition: {fileID: 1432023960}
+  atrasoInicioInterludio: 0.4
   filaDeClientes:
   - {fileID: 332472651}
   indiceEncontroAtual: 0
@@ -3126,6 +3126,10 @@ PrefabInstance:
       propertyPath: isBase
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 956019530354328254, guid: 105d887ad8bf89b449f20b0955e030e7, type: 3}
+      propertyPath: alturaSelecionado
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 1320730084489567586, guid: 105d887ad8bf89b449f20b0955e030e7, type: 3}
       propertyPath: m_LocalScale.x
       value: 20
@@ -3304,6 +3308,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -90.364
       objectReference: {fileID: 0}
+    - target: {fileID: 3126425620644790467, guid: 6f301ea533275f545b69605b403a0658, type: 3}
+      propertyPath: alturaSelecionado
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 3370816212524879543, guid: 6f301ea533275f545b69605b403a0658, type: 3}
       propertyPath: m_Name
       value: Caixa de leite
@@ -3325,6 +3333,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2827333241646370250, guid: d104ee76ccc883245bfaf511ff83b64c, type: 3}
+      propertyPath: alturaSelecionado
+      value: 0.2
+      objectReference: {fileID: 0}
     - target: {fileID: 6989396105565904661, guid: d104ee76ccc883245bfaf511ff83b64c, type: 3}
       propertyPath: m_LocalScale.x
       value: 10

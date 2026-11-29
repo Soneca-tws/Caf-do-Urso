@@ -9,11 +9,21 @@ public class EfeitoHover : MonoBehaviour
     [SerializeField] private float aumentoTamanho = 1.1f;
     [SerializeField] private float duracaoTransicao = 0.2f;
 
+    [Header("Animação ao Selecionar")]
+    [Tooltip("Intensidade do pulso de escala ao clicar no ingrediente.")]
+    [SerializeField] private float forcaPulsoSelecao = 0.22f;
+    [Tooltip("Leve inclinação lateral ao clicar em itens fixos (Is Base).")]
+    [SerializeField] private float anguloBalancoSelecao = 7f;
+    [SerializeField] private float duracaoSelecao = 0.28f;
+
     private Vector3 escalaOriginal;
     private Quaternion rotacaoOriginal;
+    private bool mouseEmCima = false;
 
     private Tween tweenGiro;
     private Tween tweenEscala;
+    private Tween tweenSelecaoEscala;
+    private Tween tweenSelecaoRotacao;
     private SelecaoIngrediente selecaoIngrediente;
 
     private void Start()
@@ -25,12 +35,11 @@ public class EfeitoHover : MonoBehaviour
 
     private void OnMouseEnter()
     {
-        PararTweens();
+        mouseEmCima = true;
+        PararTweensHover();
 
-        // Leve aumento de escala para destacar o foco do cursor
         tweenEscala = Tween.Scale(transform, escalaOriginal * aumentoTamanho, duracaoTransicao, Ease.OutBack);
 
-        // Só gira se o item NÃO estiver marcado como Is Base
         bool ehBase = selecaoIngrediente != null && selecaoIngrediente.isBase;
         if (!ehBase)
         {
@@ -49,20 +58,60 @@ public class EfeitoHover : MonoBehaviour
 
     private void OnMouseExit()
     {
-        PararTweens();
+        mouseEmCima = false;
+        PararTweensHover();
 
         tweenEscala = Tween.Scale(transform, escalaOriginal, duracaoTransicao, Ease.OutQuad);
         tweenGiro = Tween.LocalRotation(transform, rotacaoOriginal, duracaoTransicao, Ease.OutQuad);
     }
 
-    private void PararTweens()
+    private void OnMouseDown()
+    {
+        AnimarSelecao();
+    }
+
+    public void AnimarSelecao()
+    {
+        if (tweenSelecaoEscala.isAlive) tweenSelecaoEscala.Stop();
+        if (tweenSelecaoRotacao.isAlive) tweenSelecaoRotacao.Stop();
+
+        // Garante a escala base exata (hover ou normal) antes de aplicar o pulso
+        if (tweenEscala.isAlive) tweenEscala.Stop();
+        transform.localScale = mouseEmCima ? escalaOriginal * aumentoTamanho : escalaOriginal;
+
+        tweenSelecaoEscala = Tween.PunchScale(
+            transform,
+            escalaOriginal * forcaPulsoSelecao,
+            duracaoSelecao
+        );
+
+        // Se o item não estiver girando (ex: máquina de café), dá um leve balanço lateral
+        if (!tweenGiro.isAlive)
+        {
+            tweenSelecaoRotacao = Tween.ShakeLocalRotation(
+                transform,
+                new Vector3(0f, 0f, anguloBalancoSelecao),
+                duracaoSelecao
+            );
+        }
+    }
+
+    private void PararTweensHover()
     {
         if (tweenGiro.isAlive) tweenGiro.Stop();
         if (tweenEscala.isAlive) tweenEscala.Stop();
     }
 
+    private void PararTodosTweens()
+    {
+        PararTweensHover();
+        if (tweenSelecaoEscala.isAlive) tweenSelecaoEscala.Stop();
+        if (tweenSelecaoRotacao.isAlive) tweenSelecaoRotacao.Stop();
+    }
+
     private void OnDisable()
     {
-        PararTweens();
+        mouseEmCima = false;
+        PararTodosTweens();
     }
 }
