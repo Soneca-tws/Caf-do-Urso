@@ -3,6 +3,13 @@ using UnityEngine;
 
 public class TurnoDiaManager : MonoBehaviour
 {
+    [Header("Interlúdio Inicial (Tela Preta)")]
+    [Tooltip("Se preenchido, toca este diálogo na tela preta antes de abrir a cafeteria.")]
+    [SerializeField] private DialogueSequence dialogoInterludio;
+    [SerializeField] private DialogueRunner dialogueRunner;
+    [SerializeField] private CameraTransition cameraTransition;
+    [SerializeField] private float atrasoInicioInterludio = 0.35f;
+
     [Header("Fila de Clientes da Cena")]
     [Tooltip("Arraste os clientes da Hierarchy (Malandro Chamado Jorge, Rita Cadillac) na ordem de entrada.")]
     [SerializeField] private List<ClienteMovimento> filaDeClientes = new List<ClienteMovimento>();
@@ -14,6 +21,33 @@ public class TurnoDiaManager : MonoBehaviour
 
     private int indiceClienteAtual = 0;
 
+    private void Awake()
+    {
+        if (dialogueRunner == null)
+        {
+            dialogueRunner = FindFirstObjectByType<DialogueRunner>();
+        }
+
+        if (cameraTransition == null)
+        {
+            cameraTransition = FindFirstObjectByType<CameraTransition>();
+        }
+
+        if (dialogoInterludio != null)
+        {
+            if (FadeManager.Instancia != null)
+            {
+                FadeManager.Instancia.fadeInAutomatico = false;
+            }
+
+            // Impede a câmera de ir para a prateleira quando o interlúdio terminar
+            if (cameraTransition != null)
+            {
+                cameraTransition.DefinirTravaPrateleira(true);
+            }
+        }
+    }
+
     private void Start()
     {
         for (int i = 0; i < filaDeClientes.Count; i++)
@@ -24,7 +58,43 @@ public class TurnoDiaManager : MonoBehaviour
             }
         }
 
-        ChamarProximoCliente();
+        if (dialogoInterludio != null && dialogueRunner != null)
+        {
+            Invoke(nameof(IniciarInterludio), atrasoInicioInterludio);
+        }
+        else
+        {
+            ChamarProximoCliente();
+        }
+    }
+
+    private void IniciarInterludio()
+    {
+        dialogueRunner.OnDialogueEnded += AoTerminarInterludio;
+        dialogueRunner.StartDialogue(dialogoInterludio);
+    }
+
+    private void AoTerminarInterludio()
+    {
+        dialogueRunner.OnDialogueEnded -= AoTerminarInterludio;
+
+        // Libera novamente a câmera para os pedidos reais dos clientes
+        if (cameraTransition != null)
+        {
+            cameraTransition.DefinirTravaPrateleira(false);
+        }
+
+        if (DialogueView.Instancia != null)
+        {
+            DialogueView.Instancia.ForcarFechamento();
+        }
+
+        if (FadeManager.Instancia != null)
+        {
+            FadeManager.Instancia.RevelarCena();
+        }
+
+        Invoke(nameof(ChamarProximoCliente), 0.5f);
     }
 
     private void ChamarProximoCliente()

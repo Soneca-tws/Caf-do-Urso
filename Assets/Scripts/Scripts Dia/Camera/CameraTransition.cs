@@ -45,6 +45,12 @@ public class CameraTransition : MonoBehaviour
         if (transicaoAtual != null) StopCoroutine(transicaoAtual);
         transicaoAtual = StartCoroutine(MoverCamera(visaoPrateleira));
     }
+
+    // Permite travar/destravar a ida para a prateleira durante o interlúdio
+    public void DefinirTravaPrateleira(bool travar)
+    {
+        travarMovimentoPrateleira = travar;
+    }
     
     // Função pública para o ClienteMovimento ativar a trava
     public void FinalizarExpediente()

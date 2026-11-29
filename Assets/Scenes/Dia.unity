@@ -1765,9 +1765,9 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1291650576}
   - {fileID: 827672334}
   - {fileID: 463325736}
-  - {fileID: 1291650576}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2355,6 +2355,7 @@ MonoBehaviour:
   fadePanel: {fileID: 1291650577}
   tempoFade: 1.5
   nomeCenaNoite: "Caf\xE9 do Urso Project"
+  fadeInAutomatico: 1
 --- !u!114 &1432023964
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2367,6 +2368,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f2c6091867dcb24084e3981c6f6d368, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurnoDiaManager
+  dialogoInterludio: {fileID: 11400000, guid: 554f49e25a5f13e43b3b313a6943885a, type: 2}
+  dialogueRunner: {fileID: 1700102700}
+  cameraTransition: {fileID: 0}
+  atrasoInicioInterludio: 0.35
   filaDeClientes:
   - {fileID: 332472651}
   indiceEncontroAtual: 0

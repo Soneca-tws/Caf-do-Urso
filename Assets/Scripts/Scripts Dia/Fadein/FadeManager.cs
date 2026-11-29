@@ -11,34 +11,52 @@ public class FadeManager : MonoBehaviour
     public float tempoFade = 1.5f;
 
     [Header("Cena da Noite")]
-    public string nomeCenaNoite = "CenaShooter"; // Escreva o nome exato da sua cena da noite
+    public string nomeCenaNoite = "CenaShooter";
+
+    [HideInInspector] public bool fadeInAutomatico = true;
+
+    private Coroutine rotinaAtual;
 
     private void Awake()
     {
         Instancia = this;
-    }
 
-    private void Start()
-    {
-        // Ao iniciar o dia, faz o Fade In (do preto para transparente)
         if (fadePanel != null)
         {
             fadePanel.alpha = 1f;
             fadePanel.blocksRaycasts = true;
-            StartCoroutine(FadeRotina(1f, 0f));
         }
+    }
+
+    private void Start()
+    {
+        if (fadePanel != null && fadeInAutomatico)
+        {
+            RevelarCena();
+        }
+    }
+
+    public void RevelarCena()
+    {
+        if (fadePanel == null) return;
+
+        if (rotinaAtual != null) StopCoroutine(rotinaAtual);
+        rotinaAtual = StartCoroutine(FadeRotina(fadePanel.alpha, 0f, false));
     }
 
     public void TransicaoParaNoite()
     {
-        StartCoroutine(FadeRotina(0f, 1f, true));
+        if (fadePanel == null) return;
+
+        if (rotinaAtual != null) StopCoroutine(rotinaAtual);
+        rotinaAtual = StartCoroutine(FadeRotina(fadePanel.alpha, 1f, true));
     }
 
     private IEnumerator FadeRotina(float inicio, float fim, bool carregarCena = false)
     {
         float tempoDecorrido = 0f;
-        
-        if (inicio == 0f) fadePanel.blocksRaycasts = true; 
+
+        if (fim > 0f) fadePanel.blocksRaycasts = true;
 
         while (tempoDecorrido < tempoFade)
         {
@@ -49,11 +67,10 @@ public class FadeManager : MonoBehaviour
 
         fadePanel.alpha = fim;
 
-        if (fim == 0f) fadePanel.blocksRaycasts = false; 
+        if (fim == 0f) fadePanel.blocksRaycasts = false;
 
         if (carregarCena)
         {
-            // Carrega a cena do boomer shooter
             SceneManager.LoadScene(nomeCenaNoite);
         }
     }

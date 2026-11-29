@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
+  m_Name: Interludio
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
+  sequenceID: 
+  lines:
+  - author: 
+    ehOBarista: 0
+    ehNarracao: 1
+    text: "Fazer o que voc\xEA gosta no seu trabalho sempre foi um privil\xE9gio"
+    tags: []
+    estadoDoNPC: 0
+  - author: 
+    ehOBarista: 0
+    ehNarracao: 1
+    text: "Principalmente quando voc\xEA olha ao redor e o que voc\xEA mais v\xEA
+      s\xE3o grandes empresas dominando todas as \xE1reas"
+    tags: []
+    estadoDoNPC: 0
+  - author: 
+    ehOBarista: 0
+    ehNarracao: 1
+    text: "Dentre todas as grandes empresas a Envideo \xE9 a maior, trabalhei l\xE1
+      quando mais novo a ponto de me deixar doente\u2026"
+    tags: []
+    estadoDoNPC: 0
+  - author: 
+    ehOBarista: 0
+    ehNarracao: 1
+    text: "Mas isso \xE9 passado agora, por mais louco que seja eu decidi abrir minha
+      pr\xF3pria cafeteria."
+    tags: []
+    estadoDoNPC: 0
+  - author: 
+    ehOBarista: 0
+    ehNarracao: 1
+    text: "Mesmo que ela n\xE3o d\xEA muito dinheiro, ela \xE9 o meu lugar favorito
+      do mundo, e o lugar favorito de muita gente por a\xED tamb\xE9m."
+    tags: []
+    estadoDoNPC: 0
+  - author: 
+    ehOBarista: 0
+    ehNarracao: 1
+    text: "Sou muito sortudo de conseguir fazer o que eu fa\xE7o."
+    tags: []
+    estadoDoNPC: 0
+  proximoDialogo: {fileID: 0}
+  receitaDesejada: []
+  dialogoSucesso: {fileID: 0}
+  dialogoErro: {fileID: 0}
