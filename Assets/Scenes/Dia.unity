@@ -119,6 +119,11 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &26374422 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2846901672318770305, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+  m_PrefabInstance: {fileID: 1518924308}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &35123923
 GameObject:
   m_ObjectHideFlags: 0
@@ -295,15 +300,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1382084881578419533, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: bibliotecaDeEstados.Array.size
-      value: 8
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 1382084881578419533, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: bibliotecaDeEstados.Array.data[7].estado
       value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 1382084881578419533, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[8].estado
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 1382084881578419533, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: bibliotecaDeEstados.Array.data[7].sprites.Array.size
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1382084881578419533, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[8].sprites.Array.size
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1382084881578419533, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: 'bibliotecaDeEstados.Array.data[6].sprites.Array.data[0]'
@@ -313,6 +326,14 @@ PrefabInstance:
       propertyPath: 'bibliotecaDeEstados.Array.data[7].sprites.Array.data[0]'
       value: 
       objectReference: {fileID: 21300000, guid: 3862709fcf09d1941b1bcee678fee866, type: 3}
+    - target: {fileID: 1382084881578419533, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[8].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 21ba0eb96e243bf45b157fbbc604d6b4, type: 3}
+    - target: {fileID: 1382084881578419533, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[8].sprites.Array.data[1]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 96b318226d8eaa14796d3415ee4ad674, type: 3}
     - target: {fileID: 1548267588557028344, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: runner
       value: 
@@ -328,7 +349,7 @@ PrefabInstance:
     - target: {fileID: 1548267588557028344, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: gatilhoDialogo
       value: 
-      objectReference: {fileID: 1700102698}
+      objectReference: {fileID: 0}
     - target: {fileID: 2860575445848765677, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: m_Name
       value: Malandro Chamado Jorge
@@ -388,7 +409,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2860575445848765677, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 606579627}
   m_SourcePrefab: {fileID: 100100000, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
 --- !u!1 &81754298
 GameObject:
@@ -616,7 +640,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1548267588557028344, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
   m_PrefabInstance: {fileID: 73999880}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 606579623}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2813f81037f59934eb7b88d72512fc3e, type: 3}
@@ -872,6 +896,25 @@ MonoBehaviour:
   atrasoInicial: 0
   manterVolume: 1
   fonteAudio: {fileID: 0}
+--- !u!1 &606579623 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2860575445848765677, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
+  m_PrefabInstance: {fileID: 73999880}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &606579627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 606579623}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47f72c89e2579c1428bbe513f364004e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueTrigger
+  dialogos:
+  - {fileID: 11400000, guid: 8091b68e7eef15e4c965b1b1bf377044, type: 2}
 --- !u!1 &689996259
 GameObject:
   m_ObjectHideFlags: 0
@@ -2374,6 +2417,7 @@ MonoBehaviour:
   atrasoInicioInterludio: 0.4
   filaDeClientes:
   - {fileID: 332472651}
+  - {fileID: 1518924309}
   indiceEncontroAtual: 0
   intervaloEntreClientes: 1
 --- !u!1001 &1518924308
@@ -2384,6 +2428,42 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.size
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[7].estado
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[7].sprites.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[0].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 93bb2029d8cdb484db6cfb0acb7e97d8, type: 3}
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[4].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 64ff676b6d7b5a74d9d893b49fbc4025, type: 3}
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[5].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 92b0e38ba0cdbc34d8e1c76daa286ce3, type: 3}
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[6].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 93bb2029d8cdb484db6cfb0acb7e97d8, type: 3}
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[7].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: d0355f0258e19994d829280bcfe0c1d8, type: 3}
+    - target: {fileID: 1377768514372816161, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[7].sprites.Array.data[1]'
+      value: 
+      objectReference: {fileID: 21300000, guid: f84f00388fbf7f344bb17b4617789f62, type: 3}
     - target: {fileID: 1534736683020489620, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
       propertyPath: runner
       value: 
@@ -2399,14 +2479,14 @@ PrefabInstance:
     - target: {fileID: 1534736683020489620, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
       propertyPath: gatilhoDialogo
       value: 
-      objectReference: {fileID: 1700102698}
+      objectReference: {fileID: 0}
     - target: {fileID: 2846901672318770305, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
       propertyPath: m_Name
       value: Rita Cadillac
       objectReference: {fileID: 0}
     - target: {fileID: 2846901672318770305, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2866112998763401015, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
       propertyPath: m_LocalPosition.x
@@ -2450,13 +2530,41 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4229148090389821737, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.83
+      value: 0.13
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2846901672318770305, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1518924313}
   m_SourcePrefab: {fileID: 100100000, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+--- !u!114 &1518924309 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1534736683020489620, guid: 22c86c78ed869c2459b95f3605dfddba, type: 3}
+  m_PrefabInstance: {fileID: 1518924308}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26374422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2813f81037f59934eb7b88d72512fc3e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClienteMovimento
+--- !u!114 &1518924313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 26374422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47f72c89e2579c1428bbe513f364004e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueTrigger
+  dialogos:
+  - {fileID: 11400000, guid: 14a695623cf63e04885edcb1e9380a0c, type: 2}
 --- !u!1001 &1588128709
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2706,7 +2814,6 @@ GameObject:
   - component: {fileID: 1700102697}
   - component: {fileID: 1700102700}
   - component: {fileID: 1700102699}
-  - component: {fileID: 1700102698}
   m_Layer: 0
   m_Name: DialogueManager
   m_TagString: Untagged
@@ -2729,20 +2836,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1700102698
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1700102695}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 47f72c89e2579c1428bbe513f364004e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueTrigger
-  dialogos:
-  - {fileID: 11400000, guid: 8091b68e7eef15e4c965b1b1bf377044, type: 2}
 --- !u!114 &1700102699
 MonoBehaviour:
   m_ObjectHideFlags: 0

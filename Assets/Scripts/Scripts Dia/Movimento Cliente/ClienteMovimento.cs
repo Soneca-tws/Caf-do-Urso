@@ -28,7 +28,7 @@ public class ClienteMovimento : MonoBehaviour
             gatilhoDialogo = GetComponent<DialogueTrigger>();
 
         if (runner == null)
-            runner = FindFirstObjectByType<DialogueRunner>();
+            runner = FindAnyObjectByType<DialogueRunner>();
 
         if (pontoPorta == null)
         {
@@ -45,22 +45,24 @@ public class ClienteMovimento : MonoBehaviour
 
     private void OnEnable()
     {
-        if (runner != null) runner.OnDialogueEnded += IniciarSaida;
+        chegouNoBalcao = false;
+        indoEmbora = false;
+        jaPegouCafe = false;
+
+        if (pontoPorta != null)
+            transform.position = pontoPorta.position;
+
+        if (visualController != null)
+            visualController.MudarEstado(EstadoNPC.Andando);
+
+        if (runner != null)
+            runner.OnDialogueEnded += IniciarSaida;
     }
 
     private void OnDisable()
     {
-        if (runner != null) runner.OnDialogueEnded -= IniciarSaida;
-    }
-
-    private void Start()
-    {
-        if (pontoPorta != null) transform.position = pontoPorta.position;
-
-        if (visualController != null)
-        {
-            visualController.MudarEstado(EstadoNPC.Andando);
-        }
+        if (runner != null)
+            runner.OnDialogueEnded -= IniciarSaida;
     }
 
     private void Update()
@@ -72,7 +74,16 @@ public class ClienteMovimento : MonoBehaviour
             if (Vector3.Distance(transform.position, pontoBalcao.position) < 0.5f)
             {
                 chegouNoBalcao = true;
-                if (gatilhoDialogo != null) gatilhoDialogo.IniciarConversa();
+
+                // Libera a câmera para ir até a prateleira assim que o pedido terminar
+                CameraTransition camera = FindAnyObjectByType<CameraTransition>();
+                if (camera != null)
+                {
+                    camera.DefinirTravaPrateleira(false);
+                }
+
+                if (gatilhoDialogo != null)
+                    gatilhoDialogo.IniciarConversa();
             }
         }
         else if (indoEmbora && pontoPorta != null)
@@ -81,8 +92,6 @@ public class ClienteMovimento : MonoBehaviour
 
             if (Vector3.Distance(transform.position, pontoPorta.position) < 0.5f)
             {
-                // Se existir um TurnoDiaManager controlando a fila, avisa ele;
-                // caso contrário, mantém o comportamento antigo de ir para a noite.
                 if (OnClienteSaiu != null)
                 {
                     OnClienteSaiu.Invoke(this);
@@ -106,6 +115,7 @@ public class ClienteMovimento : MonoBehaviour
             visualController.MudarEstado(EstadoNPC.Experimentando);
         }
 
+        // Mantém a câmera no balcão durante a reação e despedida do cliente
         CameraTransition camera = FindAnyObjectByType<CameraTransition>();
         if (camera != null)
         {
@@ -121,7 +131,7 @@ public class ClienteMovimento : MonoBehaviour
 
             if (visualController != null)
             {
-                visualController.MudarEstado(EstadoNPC.Andando);
+                visualController.MudarEstado(EstadoNPC.Saindo);
             }
         }
     }

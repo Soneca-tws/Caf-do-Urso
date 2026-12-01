@@ -14,7 +14,8 @@ public enum EstadoNPC
     Experimentando,
     Extra1,
     Extra2,
-    Extra3
+    Extra3,
+    Saindo          // Adicionado no final para não deslocar os estados já salvos no Inspector
 }
 
 [System.Serializable]
@@ -76,6 +77,11 @@ public class NPCVisualController : MonoBehaviour
     private Tween tweenPosicao;
     private Tween tweenEscala;
     private Tween tweenRotacao;
+
+    private bool EhEstadoDeMovimento(EstadoNPC estado)
+    {
+        return estado == EstadoNPC.Andando || estado == EstadoNPC.Saindo;
+    }
 
     private void Awake()
     {
@@ -145,6 +151,13 @@ public class NPCVisualController : MonoBehaviour
             return;
         }
 
+        // Se o estado Saindo ainda não tiver sprites configurados neste NPC, usa Andando como reserva
+        if (novoEstado == EstadoNPC.Saindo && TentarAplicarEstado(EstadoNPC.Andando))
+        {
+            AplicarTweenDoEstado(EstadoNPC.Andando);
+            return;
+        }
+
         if (novoEstado != EstadoNPC.Falando && TentarAplicarEstado(EstadoNPC.Falando))
         {
             AplicarTweenDoEstado(EstadoNPC.Falando);
@@ -181,7 +194,7 @@ public class NPCVisualController : MonoBehaviour
 
         ResetarTransformVisual();
 
-        if (estado == EstadoNPC.Andando)
+        if (EhEstadoDeMovimento(estado))
         {
             float yBaseAndando = posicaoBaseVisual.y + offsetAlturaAndando;
             alvoVisual.localPosition = new Vector3(posicaoBaseVisual.x, yBaseAndando, posicaoBaseVisual.z);
@@ -268,7 +281,7 @@ public class NPCVisualController : MonoBehaviour
 
     private void DispararImpacto(bool ehRaiva, Action aoTerminar = null)
     {
-        if (!ativarAnimacoesTween || alvoVisual == null || estadoAtual == EstadoNPC.Andando) return;
+        if (!ativarAnimacoesTween || alvoVisual == null || EhEstadoDeMovimento(estadoAtual)) return;
 
         if (tweenPosicao.isAlive) tweenPosicao.Stop();
         if (tweenEscala.isAlive) tweenEscala.Stop();

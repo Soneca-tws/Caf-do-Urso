@@ -14,27 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
   sequenceID: 
   lines:
-  - author: 
+  - author: Juruna, O barista
     ehOBarista: 1
     ehNarracao: 0
     text: Rita quanto tempo, como posso te servir ?
     tags: []
-    estadoDoNPC: 0
+    estadoDoNPC: 4
   - author: Rita Cadillac
     ehOBarista: 0
     ehNarracao: 0
     text: "JURUNA ESTOU SEM PACI\xCANCIA E POSSESSA, S\xD3 ME V\xCA AQUELE CH\xC1
-      DE CAPIM SANTO LOGO."
-    tags: []
-    estadoDoNPC: 5
-  - author: Rita Cadillac
-    ehOBarista: 0
-    ehNarracao: 0
-    text: claro pode deixar rita
+      DE CAPIM SANTO SEM A\xC7\xDACAR LOGO."
     tags: []
     estadoDoNPC: 5
   proximoDialogo: {fileID: 0}
   receitaDesejada:
   - "Ch\xE1"
-  dialogoSucesso: {fileID: 0}
-  dialogoErro: {fileID: 0}
+  dialogoSucesso: {fileID: 11400000, guid: 848e34025b341474585ea1a03bca9b5a, type: 2}
+  dialogoErro: {fileID: 11400000, guid: 7c7488acbf6fc9d4789eae52973d26d2, type: 2}
