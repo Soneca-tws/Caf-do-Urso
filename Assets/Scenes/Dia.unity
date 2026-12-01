@@ -2414,12 +2414,13 @@ MonoBehaviour:
   dialogoInterludio: {fileID: 11400000, guid: 554f49e25a5f13e43b3b313a6943885a, type: 2}
   dialogueRunner: {fileID: 1700102700}
   cameraTransition: {fileID: 1432023960}
-  atrasoInicioInterludio: 0.4
+  atrasoInicioInterludio: 0.6
+  atrasoPrimeiroCliente: 2
   filaDeClientes:
   - {fileID: 332472651}
   - {fileID: 1518924309}
   indiceEncontroAtual: 0
-  intervaloEntreClientes: 1
+  intervaloEntreClientes: 1.6
 --- !u!1001 &1518924308
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3160,11 +3161,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3314650514782083760, guid: c9b70da1eb4a8334aabecd3247139b66, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.47
+      value: 1.49
       objectReference: {fileID: 0}
     - target: {fileID: 3314650514782083760, guid: c9b70da1eb4a8334aabecd3247139b66, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -11.583
+      value: -11.58
       objectReference: {fileID: 0}
     - target: {fileID: 3314650514782083760, guid: c9b70da1eb4a8334aabecd3247139b66, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3448,11 +3449,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6989396105565904661, guid: d104ee76ccc883245bfaf511ff83b64c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.013
+      value: 3.03
       objectReference: {fileID: 0}
     - target: {fileID: 6989396105565904661, guid: d104ee76ccc883245bfaf511ff83b64c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -11.726
+      value: -11.73
       objectReference: {fileID: 0}
     - target: {fileID: 6989396105565904661, guid: d104ee76ccc883245bfaf511ff83b64c, type: 3}
       propertyPath: m_LocalRotation.w

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using PrimeTween;
 
 public class TurnoDiaManager : MonoBehaviour
 {
@@ -9,6 +10,8 @@ public class TurnoDiaManager : MonoBehaviour
     [SerializeField] private DialogueRunner dialogueRunner;
     [SerializeField] private CameraTransition cameraTransition;
     [SerializeField] private float atrasoInicioInterludio = 0.35f;
+    [Tooltip("Tempo de espera (em segundos) após o fim do interlúdio e abertura da cena antes do 1º cliente entrar.")]
+    [SerializeField] private float atrasoPrimeiroCliente = 2.0f;
 
     [Header("Fila de Clientes da Cena")]
     [Tooltip("Arraste os clientes da Hierarchy (Malandro Chamado Jorge, Rita Cadillac) na ordem de entrada.")]
@@ -17,20 +20,22 @@ public class TurnoDiaManager : MonoBehaviour
     [Header("Configuração de Encontro")]
     [Tooltip("Índice do diálogo na lista de cada cliente (0 = 1º encontro, 1 = 2º encontro).")]
     [SerializeField] private int indiceEncontroAtual = 0;
-    [SerializeField] private float intervaloEntreClientes = 1.0f;
+    [Tooltip("Tempo de espera (em segundos) entre a saída de um cliente e a entrada do próximo.")]
+    [SerializeField] private float intervaloEntreClientes = 2.5f;
 
     private int indiceClienteAtual = 0;
+    private Tween tweenEspera;
 
     private void Awake()
     {
         if (dialogueRunner == null)
         {
-            dialogueRunner = FindFirstObjectByType<DialogueRunner>();
+            dialogueRunner = FindAnyObjectByType<DialogueRunner>();
         }
 
         if (cameraTransition == null)
         {
-            cameraTransition = FindFirstObjectByType<CameraTransition>();
+            cameraTransition = FindAnyObjectByType<CameraTransition>();
         }
 
         if (dialogoInterludio != null)
@@ -40,7 +45,6 @@ public class TurnoDiaManager : MonoBehaviour
                 FadeManager.Instancia.fadeInAutomatico = false;
             }
 
-            // Impede a câmera de ir para a prateleira quando o interlúdio terminar
             if (cameraTransition != null)
             {
                 cameraTransition.DefinirTravaPrateleira(true);
@@ -60,11 +64,11 @@ public class TurnoDiaManager : MonoBehaviour
 
         if (dialogoInterludio != null && dialogueRunner != null)
         {
-            Invoke(nameof(IniciarInterludio), atrasoInicioInterludio);
+            tweenEspera = Tween.Delay(Mathf.Max(0f, atrasoInicioInterludio), IniciarInterludio);
         }
         else
         {
-            ChamarProximoCliente();
+            tweenEspera = Tween.Delay(Mathf.Max(0f, atrasoPrimeiroCliente), ChamarProximoCliente);
         }
     }
 
@@ -78,7 +82,6 @@ public class TurnoDiaManager : MonoBehaviour
     {
         dialogueRunner.OnDialogueEnded -= AoTerminarInterludio;
 
-        // Libera novamente a câmera para os pedidos reais dos clientes
         if (cameraTransition != null)
         {
             cameraTransition.DefinirTravaPrateleira(false);
@@ -94,7 +97,8 @@ public class TurnoDiaManager : MonoBehaviour
             FadeManager.Instancia.RevelarCena();
         }
 
-        Invoke(nameof(ChamarProximoCliente), 0.5f);
+        tweenEspera.Stop();
+        tweenEspera = Tween.Delay(Mathf.Max(0f, atrasoPrimeiroCliente), ChamarProximoCliente);
     }
 
     private void ChamarProximoCliente()
@@ -137,6 +141,13 @@ public class TurnoDiaManager : MonoBehaviour
         }
 
         indiceClienteAtual++;
-        Invoke(nameof(ChamarProximoCliente), intervaloEntreClientes);
+
+        tweenEspera.Stop();
+        tweenEspera = Tween.Delay(Mathf.Max(0f, intervaloEntreClientes), ChamarProximoCliente);
+    }
+
+    private void OnDestroy()
+    {
+        tweenEspera.Stop();
     }
 }
