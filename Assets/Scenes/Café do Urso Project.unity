@@ -1997,12 +1997,20 @@ PrefabInstance:
       value: -19.080017
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: cb91f3f40e617074aade7d2368b1a8a8, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: cb91f3f40e617074aade7d2368b1a8a8, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 5d20f944d62547e4ba2eed633b68da90, type: 2}
     - target: {fileID: 919132149155446097, guid: cb91f3f40e617074aade7d2368b1a8a8, type: 3}
       propertyPath: m_Name
       value: test_jolly_model_onlyshutgun.FBX
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: cb91f3f40e617074aade7d2368b1a8a8, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4618,6 +4626,81 @@ Transform:
   m_Children: []
   m_Father: {fileID: 91956825}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!1 &611070106
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 611070107}
+  - component: {fileID: 611070109}
+  - component: {fileID: 611070108}
+  m_Layer: 5
+  m_Name: Imagem_Maos
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &611070107
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611070106}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 618203676}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -50, y: 50}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &611070108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611070106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &611070109
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 611070106}
+  m_CullTransparentMesh: 1
 --- !u!1 &616706564
 GameObject:
   m_ObjectHideFlags: 0
@@ -4730,6 +4813,100 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 616706564}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &618203675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 618203676}
+  - component: {fileID: 618203677}
+  m_Layer: 5
+  m_Name: Maos_Container
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &618203676
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 618203675}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 611070107}
+  m_Father: {fileID: 1180812276}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &618203677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 618203675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09d6226120df182488c0786a56aeea1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MaosUIManager
+  imagemMaos: {fileID: 611070108}
+  containerBalanco: {fileID: 611070107}
+  usarTamanhoNativoPorFrame: 1
+  margemEncaixeCanto: {x: 28, y: -28}
+  fixarPivoNoCantoInferiorDireito: 1
+  frameIdle: {fileID: 21300000, guid: 6275bb513db3f1d4aaedce48110489e2, type: 3}
+  animacaoTiro:
+    frames:
+    - {fileID: 21300000, guid: 26903df7a65483e4d96cff1210096325, type: 3}
+    - {fileID: 21300000, guid: cd4d71fc9c591184e9a69e0865f38336, type: 3}
+    - {fileID: 21300000, guid: 49554135835acb54db6957f88521f8f9, type: 3}
+    - {fileID: 21300000, guid: 677a7101dfa4f66479f27fdd23078e74, type: 3}
+    - {fileID: 21300000, guid: c30791c3f335c4c47b820478143185f8, type: 3}
+    - {fileID: 21300000, guid: 7b1aee8024020d348881a15fe6bc425a, type: 3}
+    - {fileID: 21300000, guid: b00281713d4faa84d90aa87b98e27e96, type: 3}
+    fps: 24
+  animacaoGrab:
+    frames:
+    - {fileID: 21300000, guid: d976652162801d547bf6c8165ef29dda, type: 3}
+    - {fileID: 21300000, guid: d7790892c9ee17a4887f44f7b38d9a46, type: 3}
+    - {fileID: 21300000, guid: 3d2a9e0004eb6da41b5b9034a5afe895, type: 3}
+    - {fileID: 21300000, guid: f0eeaa5dd89703341ab17463968007c4, type: 3}
+    fps: 24
+  animacaoMelee:
+    frames:
+    - {fileID: 21300000, guid: 057b5495a644dca4895463159c3c65f3, type: 3}
+    - {fileID: 21300000, guid: 373822bc23ac7084e9a906b497648028, type: 3}
+    - {fileID: 21300000, guid: 43fddb5634c7e5a4abd6ebfb658638ee, type: 3}
+    - {fileID: 21300000, guid: e1d2b6ae7845dc84c967e9eab1a088b0, type: 3}
+    - {fileID: 21300000, guid: 5433c8eb18aa73c43820af0136a8d171, type: 3}
+    - {fileID: 21300000, guid: 0c052af026d862342974d04f63dee770, type: 3}
+    fps: 24
+  amplitudeRespiracaoY: 6
+  duracaoRespiracao: 1.2
+  amplitudePassoX: 16
+  amplitudePassoY: 14
+  inclinacaoPassoZ: 2.2
+  tempoPasso: 0.24
+  forcaCoiceTiro: {x: 24, y: -28, z: 0}
+  forcaEscalaTiro: {x: 0.08, y: 0.08, z: 0}
+  duracaoCoiceTiro: 0.22
+  forcaAvancoGrab: {x: -22, y: 18, z: 0}
+  duracaoAvancoGrab: 0.2
+  forcaGolpeMelee: {x: -35, y: -15, z: 0}
+  duracaoGolpeMelee: 0.24
 --- !u!1 &630188764
 GameObject:
   m_ObjectHideFlags: 0
@@ -5712,6 +5889,7 @@ MonoBehaviour:
   fadePanel: {fileID: 390159618}
   tempoFade: 1.5
   nomeCenaNoite: CenaShooter
+  fadeInAutomatico: 1
 --- !u!1 &789786564
 GameObject:
   m_ObjectHideFlags: 0
@@ -9881,6 +10059,7 @@ RectTransform:
   m_Children:
   - {fileID: 390159617}
   - {fileID: 1290990276}
+  - {fileID: 618203676}
   - {fileID: 1003868498}
   - {fileID: 811028026}
   - {fileID: 2075980205}
@@ -10301,7 +10480,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1208371853
 Transform:
   m_ObjectHideFlags: 0
@@ -12213,6 +12392,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShotgunShoot
   cam: {fileID: 1629310852}
+  maosUI: {fileID: 618203677}
   totalShots: 30
   shootCooldown: 0.8
   pelletsPerShot: 8

@@ -81,6 +81,7 @@ public class PlayerMovement : MonoBehaviour
         MyInput();
         SpeedControl();
         StateHandler();
+        AtualizarAnimacaoMaos();
 
         if (grounded)
         {
@@ -95,6 +96,18 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         MovePlayer();
+    }
+
+    private void AtualizarAnimacaoMaos()
+    {
+        if (MaosUIManager.Instancia == null) return;
+
+        bool estaAndandoNoChao = grounded
+            && !isGrabbing
+            && state != MovementState.sliding
+            && (Mathf.Abs(horizontalInput) > 0.01f || Mathf.Abs(verticalInput) > 0.01f);
+
+        MaosUIManager.Instancia.DefinirAndando(estaAndandoNoChao);
     }
 
     private void MyInput()
@@ -273,9 +286,17 @@ public class PlayerMovement : MonoBehaviour
     // ==========================================
     public void FreezePlayerForGrab(float duration)
     {
+        CancelInvoke(nameof(UnfreezePlayer));
         isGrabbing = true;
+
         // Breca o personagem na hora, ignorando inércia!
         rb.linearVelocity = Vector3.zero;
+
+        if (MaosUIManager.Instancia != null)
+        {
+            MaosUIManager.Instancia.DefinirAndando(false);
+            MaosUIManager.Instancia.TocarGrab(segurarNoFinal: true);
+        }
 
         // Descongela automaticamente após o tempo
         Invoke(nameof(UnfreezePlayer), duration);
@@ -284,8 +305,21 @@ public class PlayerMovement : MonoBehaviour
     private void UnfreezePlayer()
     {
         isGrabbing = false;
+
+        if (MaosUIManager.Instancia != null)
+        {
+            MaosUIManager.Instancia.FinalizarGrab();
+        }
     }
     // ==========================================
+
+    private void OnDisable()
+    {
+        if (MaosUIManager.Instancia != null)
+        {
+            MaosUIManager.Instancia.DefinirAndando(false);
+        }
+    }
 
     private bool OnSlope()
     {

@@ -1,22 +1,34 @@
 using UnityEngine;
-using UnityEngine.InputSystem; 
+using UnityEngine.InputSystem;
 
 public class ShotgunShoot : MonoBehaviour
 {
     [Header("References")]
-    public Transform cam; 
+    public Transform cam;
+    public MaosUIManager maosUI;
 
     [Header("Settings")]
-    public int totalShots = 30; 
+    public int totalShots = 30;
     public float shootCooldown = 0.8f;
-    
-    [Header("Shotgun Spread")]
-    public int pelletsPerShot = 8; 
-    public float spreadAmount = 0.05f; 
-    public float range = 50f; 
-    public float damagePerPellet = 10f; 
 
-    bool readyToShoot;
+    [Header("Shotgun Spread")]
+    public int pelletsPerShot = 8;
+    public float spreadAmount = 0.05f;
+    public float range = 50f;
+    public float damagePerPellet = 10f;
+
+    private bool readyToShoot;
+    private PlayerMovement playerMovement;
+
+    private void Awake()
+    {
+        playerMovement = GetComponentInParent<PlayerMovement>();
+
+        if (maosUI == null)
+        {
+            maosUI = FindAnyObjectByType<MaosUIManager>();
+        }
+    }
 
     private void Start()
     {
@@ -25,6 +37,8 @@ public class ShotgunShoot : MonoBehaviour
 
     private void Update()
     {
+        if (playerMovement != null && playerMovement.isGrabbing) return;
+
         if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && readyToShoot && totalShots > 0)
         {
             Shoot();
@@ -36,35 +50,40 @@ public class ShotgunShoot : MonoBehaviour
         readyToShoot = false;
         totalShots--;
 
-        for (int i = 0; i < pelletsPerShot; i++)
+        MaosUIManager gerenciadorMaos = maosUI != null ? maosUI : MaosUIManager.Instancia;
+        if (gerenciadorMaos != null)
         {
-            Vector3 spread = cam.forward + new Vector3(
-                Random.Range(-spreadAmount, spreadAmount),
-                Random.Range(-spreadAmount, spreadAmount),
-                Random.Range(-spreadAmount, spreadAmount)
-            );
+            gerenciadorMaos.TocarTiro();
+        }
 
-            Vector3 shootDirection = spread.normalized;
-
-            // rayyyyyyyycast
-            Debug.DrawRay(cam.position, shootDirection * range, Color.red, 2f);
-            
-
-            if (Physics.Raycast(cam.position, shootDirection, out RaycastHit hit, range))
+        if (cam != null)
+        {
+            for (int i = 0; i < pelletsPerShot; i++)
             {
-                Debug.Log("Acertou: " + hit.collider.name);
+                Vector3 spread = cam.forward + new Vector3(
+                    Random.Range(-spreadAmount, spreadAmount),
+                    Random.Range(-spreadAmount, spreadAmount),
+                    Random.Range(-spreadAmount, spreadAmount)
+                );
 
-                // Tenta buscar o script EnemyAI no objeto atingido (ou nos pais caso o colisor esteja numa sub-parte)
-                EnemyAI enemy = hit.collider.GetComponentInParent<EnemyAI>();
-                MachineSabotage machine = hit.collider.GetComponentInParent<MachineSabotage>();
+                Vector3 shootDirection = spread.normalized;
+                Debug.DrawRay(cam.position, shootDirection * range, Color.red, 2f);
 
-                if (enemy != null)
+                if (Physics.Raycast(cam.position, shootDirection, out RaycastHit hit, range))
                 {
-                    enemy.TakeDamage((int)damagePerPellet);
-                }
-                else if (machine != null)
-                {
-                    machine.TakeDamage((int)damagePerPellet);
+                    Debug.Log("Acertou: " + hit.collider.name);
+
+                    EnemyAI enemy = hit.collider.GetComponentInParent<EnemyAI>();
+                    MachineSabotage machine = hit.collider.GetComponentInParent<MachineSabotage>();
+
+                    if (enemy != null)
+                    {
+                        enemy.TakeDamage((int)damagePerPellet);
+                    }
+                    else if (machine != null)
+                    {
+                        machine.TakeDamage((int)damagePerPellet);
+                    }
                 }
             }
         }
@@ -74,6 +93,6 @@ public class ShotgunShoot : MonoBehaviour
 
     private void ResetShoot()
     {
-        readyToShoot = true; 
+        readyToShoot = true;
     }
 }
