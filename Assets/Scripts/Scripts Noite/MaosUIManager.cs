@@ -18,6 +18,14 @@ public class AnimacaoFramesUI
     public List<Sprite> frames = new List<Sprite>();
     [Tooltip("Velocidade de reprodução em frames por segundo.")]
     public float fps = 18f;
+
+    [Header("Alinhamento na Tela")]
+    [Tooltip("(1, 0) = Canto Inferior Direito | (0, 0) = Canto Inferior Esquerdo | (0.5, 0) = Centro Inferior")]
+    public Vector2 ancoraEPivo = new Vector2(1f, 0f);
+    [Tooltip("Ajuste fino em pixels (X, Y) para encostar a manga na borda da tela sem deixar fresta na corrida.")]
+    public Vector2 offsetPosicao = Vector2.zero;
+    [Tooltip("Multiplicador de tamanho para esta animação.")]
+    public float escala = 1f;
 }
 
 public class MaosUIManager : MonoBehaviour
@@ -29,19 +37,41 @@ public class MaosUIManager : MonoBehaviour
     [SerializeField] private Image imagemMaos;
     [Tooltip("RectTransform pai usado para o balanço de caminhada e respiração.")]
     [SerializeField] private RectTransform containerBalanco;
+    [Tooltip("Estica o container para ocupar a tela inteira, permitindo alinhar animações tanto na esquerda (0,0) quanto na direita (1,0).")]
+    [SerializeField] private bool esticarContainerTelaCheia = true;
     [Tooltip("Ajusta automaticamente o tamanho do Image para a resolução original de cada frame.")]
     [SerializeField] private bool usarTamanhoNativoPorFrame = true;
 
-    [Header("Encaixe no Canto Inferior Direito (Evita Gap)")]
-    [Tooltip("Empurra a base da mão levemente para dentro da borda (X positivo = direita, Y negativo = baixo) para não abrir fresta ao correr.")]
-    [SerializeField] private Vector2 margemEncaixeCanto = new Vector2(28f, -28f);
-    [SerializeField] private bool fixarPivoNoCantoInferiorDireito = true;
-
-    [Header("Slots de Sprites das Animações")]
+    [Header("Configuração Idle (Canto Inferior Direito)")]
     [SerializeField] private Sprite frameIdle;
-    [SerializeField] private AnimacaoFramesUI animacaoTiro = new AnimacaoFramesUI { fps = 20f };
-    [SerializeField] private AnimacaoFramesUI animacaoGrab = new AnimacaoFramesUI { fps = 16f };
-    [SerializeField] private AnimacaoFramesUI animacaoMelee = new AnimacaoFramesUI { fps = 20f };
+    [SerializeField] private Vector2 ancoraEPivoIdle = new Vector2(1f, 0f);
+    [SerializeField] private Vector2 offsetPosicaoIdle = new Vector2(30f, -35f);
+    [SerializeField] private float escalaIdle = 1f;
+
+    [Header("Slots das Animações de Ação")]
+    [SerializeField] private AnimacaoFramesUI animacaoTiro = new AnimacaoFramesUI
+    {
+        fps = 20f,
+        ancoraEPivo = new Vector2(1f, 0f),
+        offsetPosicao = new Vector2(30f, -35f),
+        escala = 1f
+    };
+
+    [SerializeField] private AnimacaoFramesUI animacaoGrab = new AnimacaoFramesUI
+    {
+        fps = 16f,
+        ancoraEPivo = new Vector2(0f, 0f),
+        offsetPosicao = new Vector2(-30f, -35f),
+        escala = 1f
+    };
+
+    [SerializeField] private AnimacaoFramesUI animacaoMelee = new AnimacaoFramesUI
+    {
+        fps = 20f,
+        ancoraEPivo = new Vector2(0f, 0f),
+        offsetPosicao = new Vector2(-30f, -35f),
+        escala = 1f
+    };
 
     [Header("PrimeTween - Respiração (Idle Parado)")]
     [SerializeField] private float amplitudeRespiracaoY = 5f;
@@ -50,7 +80,7 @@ public class MaosUIManager : MonoBehaviour
     [Header("PrimeTween - Caminhada (Andando)")]
     [SerializeField] private float amplitudePassoX = 16f;
     [SerializeField] private float amplitudePassoY = 14f;
-    [SerializeField] private float inclinacaoPassoZ = 2.2f;
+    [SerializeField] private float inclinacaoPassoZ = 1.8f;
     [SerializeField] private float tempoPasso = 0.24f;
 
     [Header("PrimeTween - Impactos de Ação")]
@@ -60,11 +90,11 @@ public class MaosUIManager : MonoBehaviour
     [SerializeField] private float duracaoCoiceTiro = 0.22f;
 
     [Tooltip("Avanço rápido da mão ao tentar agarrar.")]
-    [SerializeField] private Vector3 forcaAvancoGrab = new Vector3(-24f, 20f, 0f);
+    [SerializeField] private Vector3 forcaAvancoGrab = new Vector3(24f, 20f, 0f);
     [SerializeField] private float duracaoAvancoGrab = 0.2f;
 
-    [Tooltip("Golpe lateral/diagonal no ataque melee.")]
-    [SerializeField] private Vector3 forcaGolpeMelee = new Vector3(-35f, -15f, 0f);
+    [Tooltip("Impulso do golpe no ataque melee.")]
+    [SerializeField] private Vector3 forcaGolpeMelee = new Vector3(35f, -15f, 0f);
     [SerializeField] private float duracaoGolpeMelee = 0.24f;
 
     private EstadoMaosUI estadoAtual = EstadoMaosUI.Idle;
@@ -107,17 +137,6 @@ public class MaosUIManager : MonoBehaviour
         if (imagemMaos != null)
         {
             rectImagem = imagemMaos.rectTransform;
-
-            if (fixarPivoNoCantoInferiorDireito)
-            {
-                rectImagem.anchorMin = new Vector2(1f, 0f);
-                rectImagem.anchorMax = new Vector2(1f, 0f);
-                rectImagem.pivot = new Vector2(1f, 0f);
-                rectImagem.anchoredPosition = Vector2.zero;
-            }
-
-            posBaseImagem = rectImagem.localPosition;
-            escalaBaseImagem = rectImagem.localScale;
             rotBaseImagem = rectImagem.localEulerAngles;
         }
 
@@ -128,8 +147,16 @@ public class MaosUIManager : MonoBehaviour
 
         if (containerBalanco != null)
         {
-            posBaseContainer = containerBalanco.anchoredPosition + margemEncaixeCanto;
-            containerBalanco.anchoredPosition = posBaseContainer;
+            if (esticarContainerTelaCheia)
+            {
+                containerBalanco.anchorMin = Vector2.zero;
+                containerBalanco.anchorMax = Vector2.one;
+                containerBalanco.pivot = new Vector2(0.5f, 0.5f);
+                containerBalanco.offsetMin = Vector2.zero;
+                containerBalanco.offsetMax = Vector2.zero;
+            }
+
+            posBaseContainer = containerBalanco.anchoredPosition;
             rotBaseContainer = containerBalanco.localEulerAngles;
         }
     }
@@ -226,7 +253,7 @@ public class MaosUIManager : MonoBehaviour
         {
             ResetarTransformImagem();
             tweenAcaoPos = Tween.PunchLocalPosition(rectImagem, forcaGolpeMelee, duracaoGolpeMelee, frequency: 10);
-            tweenAcaoRot = Tween.PunchLocalRotation(rectImagem, new Vector3(0f, 0f, 12f), duracaoGolpeMelee, frequency: 10);
+            tweenAcaoRot = Tween.PunchLocalRotation(rectImagem, new Vector3(0f, 0f, -10f), duracaoGolpeMelee, frequency: 10);
         }
     }
 
@@ -237,7 +264,9 @@ public class MaosUIManager : MonoBehaviour
         frameAtual = 0;
         cronometroFrame = 0f;
 
+        AplicarAlinhamento(ancoraEPivoIdle, offsetPosicaoIdle, escalaIdle);
         AplicarSprite(frameIdle);
+        ResetarTransformImagem();
         AtualizarTweenLocomocao();
     }
 
@@ -250,6 +279,7 @@ public class MaosUIManager : MonoBehaviour
 
         if (dadosAnimacao != null && dadosAnimacao.frames != null && dadosAnimacao.frames.Count > 0 && dadosAnimacao.frames[0] != null)
         {
+            AplicarAlinhamento(dadosAnimacao.ancoraEPivo, dadosAnimacao.offsetPosicao, dadosAnimacao.escala);
             AplicarSprite(dadosAnimacao.frames[0]);
         }
         else
@@ -257,6 +287,23 @@ public class MaosUIManager : MonoBehaviour
             Debug.LogWarning($"[MaosUIManager] '{nomeAnimacao}' está sem frames atribuídos no Inspector!");
             VoltarParaIdle();
         }
+    }
+
+    private void AplicarAlinhamento(Vector2 ancoraEPivo, Vector2 offset, float escala)
+    {
+        if (rectImagem == null) return;
+
+        PararTweensAcao();
+
+        rectImagem.anchorMin = ancoraEPivo;
+        rectImagem.anchorMax = ancoraEPivo;
+        rectImagem.pivot = ancoraEPivo;
+        rectImagem.anchoredPosition = offset;
+        rectImagem.localScale = Vector3.one * Mathf.Max(0.01f, escala);
+        rectImagem.localEulerAngles = rotBaseImagem;
+
+        posBaseImagem = rectImagem.localPosition;
+        escalaBaseImagem = rectImagem.localScale;
     }
 
     private void AplicarSprite(Sprite sprite)
@@ -325,9 +372,7 @@ public class MaosUIManager : MonoBehaviour
 
     private void ResetarTransformImagem()
     {
-        if (tweenAcaoPos.isAlive) tweenAcaoPos.Stop();
-        if (tweenAcaoEscala.isAlive) tweenAcaoEscala.Stop();
-        if (tweenAcaoRot.isAlive) tweenAcaoRot.Stop();
+        PararTweensAcao();
 
         if (rectImagem != null)
         {
@@ -335,6 +380,13 @@ public class MaosUIManager : MonoBehaviour
             rectImagem.localScale = escalaBaseImagem;
             rectImagem.localEulerAngles = rotBaseImagem;
         }
+    }
+
+    private void PararTweensAcao()
+    {
+        if (tweenAcaoPos.isAlive) tweenAcaoPos.Stop();
+        if (tweenAcaoEscala.isAlive) tweenAcaoEscala.Stop();
+        if (tweenAcaoRot.isAlive) tweenAcaoRot.Stop();
     }
 
     private void PararTweensLocomocao()

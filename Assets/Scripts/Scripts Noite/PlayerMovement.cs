@@ -175,9 +175,6 @@ public class PlayerMovement : MonoBehaviour
             if (Keyboard.current.leftCtrlKey.isPressed) isSliding = true;
         }
 
-        if (Mouse.current != null && Mouse.current.rightButton.isPressed)
-            isDashing = true;
-
         if (grounded && isSliding)
         {
             state = MovementState.sliding;

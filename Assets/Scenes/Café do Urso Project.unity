@@ -2019,6 +2019,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cb91f3f40e617074aade7d2368b1a8a8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1510503020}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cb91f3f40e617074aade7d2368b1a8a8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1510503023}
   m_SourcePrefab: {fileID: 100100000, guid: cb91f3f40e617074aade7d2368b1a8a8, type: 3}
 --- !u!1 &270429298
 GameObject:
@@ -4863,11 +4866,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MaosUIManager
   imagemMaos: {fileID: 611070108}
-  containerBalanco: {fileID: 611070107}
+  containerBalanco: {fileID: 618203676}
+  esticarContainerTelaCheia: 1
   usarTamanhoNativoPorFrame: 1
-  margemEncaixeCanto: {x: 28, y: -28}
-  fixarPivoNoCantoInferiorDireito: 1
   frameIdle: {fileID: 21300000, guid: 6275bb513db3f1d4aaedce48110489e2, type: 3}
+  ancoraEPivoIdle: {x: 1, y: 0}
+  offsetPosicaoIdle: {x: 30, y: -35}
+  escalaIdle: 1
   animacaoTiro:
     frames:
     - {fileID: 21300000, guid: 26903df7a65483e4d96cff1210096325, type: 3}
@@ -4878,6 +4883,9 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 7b1aee8024020d348881a15fe6bc425a, type: 3}
     - {fileID: 21300000, guid: b00281713d4faa84d90aa87b98e27e96, type: 3}
     fps: 24
+    ancoraEPivo: {x: 1, y: 0}
+    offsetPosicao: {x: 30, y: -35}
+    escala: 1
   animacaoGrab:
     frames:
     - {fileID: 21300000, guid: d976652162801d547bf6c8165ef29dda, type: 3}
@@ -4885,6 +4893,9 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 3d2a9e0004eb6da41b5b9034a5afe895, type: 3}
     - {fileID: 21300000, guid: f0eeaa5dd89703341ab17463968007c4, type: 3}
     fps: 24
+    ancoraEPivo: {x: 0, y: 0}
+    offsetPosicao: {x: -15, y: -15}
+    escala: 1
   animacaoMelee:
     frames:
     - {fileID: 21300000, guid: 057b5495a644dca4895463159c3c65f3, type: 3}
@@ -4894,6 +4905,9 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 5433c8eb18aa73c43820af0136a8d171, type: 3}
     - {fileID: 21300000, guid: 0c052af026d862342974d04f63dee770, type: 3}
     fps: 24
+    ancoraEPivo: {x: 0, y: 0}
+    offsetPosicao: {x: -35, y: -25}
+    escala: 1
   amplitudeRespiracaoY: 6
   duracaoRespiracao: 1.2
   amplitudePassoX: 16
@@ -12399,6 +12413,36 @@ MonoBehaviour:
   spreadAmount: 0.05
   range: 50
   damagePerPellet: 10
+--- !u!114 &1510503023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1510503016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02c89224cd75d3142b03975360f067c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMelee
+  cam: {fileID: 1629310852}
+  maosUI: {fileID: 618203677}
+  danoMelee: 25
+  alcanceMelee: 2.5
+  raioGolpe: 0.75
+  cooldownMelee: 0.6
+  atrasoImpacto: 0.06
+  camadasAtingiveis:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  podeDefletirProjeteis: 1
+  multiplicadorVelocidadeDeflexao: 1.6
+  multiplicadorDanoDeflexao: 2
+  tagProjetilInimigo: EnemyProjectile
+  aoDefletirProjetil:
+    m_PersistentCalls:
+      m_Calls: []
+  forcaEmpurrao: 8
 --- !u!1 &1525195745
 GameObject:
   m_ObjectHideFlags: 0
