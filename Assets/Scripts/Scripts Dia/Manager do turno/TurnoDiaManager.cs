@@ -10,13 +10,15 @@ public class TurnoDiaManager : MonoBehaviour
     [SerializeField] private DialogueRunner dialogueRunner;
     [SerializeField] private CameraTransition cameraTransition;
     [SerializeField] private float atrasoInicioInterludio = 0.35f;
+    [Tooltip("Segundos na tela preta antes da imagem começar a piscar no início do dia.")]
+    [SerializeField] private float atrasoImagemInterludioInicial = 4.0f;
     [Tooltip("Tempo de espera (em segundos) após o fim do interlúdio e abertura da cena antes do 1º cliente entrar.")]
     [SerializeField] private float atrasoPrimeiroCliente = 2.0f;
 
     [Header("Interlúdio Final (Fim do Dia)")]
-    [Tooltip("Se preenchido, toca este diálogo após o último cliente sair, antes de ir para a noite.")]
+    [Tooltip("Se preenchido, escurece a tela e toca este diálogo após o último cliente sair, antes de ir para a noite.")]
     [SerializeField] private DialogueSequence dialogoInterludioFinal;
-    [Tooltip("Tempo de espera (em segundos) após a saída do último cliente antes de iniciar o interlúdio final.")]
+    [Tooltip("Tempo de espera (em segundos) após a saída do último cliente antes de iniciar o encerramento.")]
     [SerializeField] private float atrasoInicioInterludioFinal = 1.0f;
 
     [Header("Fila de Clientes da Cena")]
@@ -70,6 +72,11 @@ public class TurnoDiaManager : MonoBehaviour
 
         if (dialogoInterludio != null && dialogueRunner != null)
         {
+            if (FadeManager.Instancia != null)
+            {
+                FadeManager.Instancia.IniciarImagemInterludio(atrasoImagemInterludioInicial);
+            }
+
             tweenEspera = Tween.Delay(Mathf.Max(0f, atrasoInicioInterludio), IniciarInterludio);
         }
         else
@@ -145,7 +152,6 @@ public class TurnoDiaManager : MonoBehaviour
 
         indiceClienteAtual++;
 
-        // Se já não há mais clientes na fila, não espera o intervalo padrão entre clientes
         if (indiceClienteAtual >= filaDeClientes.Count)
         {
             EncerrarAtendimentoDoDia();
@@ -166,7 +172,17 @@ public class TurnoDiaManager : MonoBehaviour
             }
 
             tweenEspera.Stop();
-            tweenEspera = Tween.Delay(Mathf.Max(0f, atrasoInicioInterludioFinal), IniciarInterludioFinal);
+            tweenEspera = Tween.Delay(Mathf.Max(0f, atrasoInicioInterludioFinal), () =>
+            {
+                if (FadeManager.Instancia != null)
+                {
+                    FadeManager.Instancia.EscurecerCena(IniciarInterludioFinal);
+                }
+                else
+                {
+                    IniciarInterludioFinal();
+                }
+            });
         }
         else
         {
@@ -176,6 +192,12 @@ public class TurnoDiaManager : MonoBehaviour
 
     private void IniciarInterludioFinal()
     {
+        if (FadeManager.Instancia != null)
+        {
+            // Inicia a imagem imediatamente (0 segundos de atraso) no final do turno
+            FadeManager.Instancia.IniciarImagemInterludio(0f);
+        }
+
         dialogueRunner.OnDialogueEnded += AoTerminarInterludioFinal;
         dialogueRunner.StartDialogue(dialogoInterludioFinal);
     }
