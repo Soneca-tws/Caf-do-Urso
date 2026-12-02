@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using PrimeTween;
 
@@ -32,17 +33,20 @@ public class MaosUIManager : MonoBehaviour
 {
     public static MaosUIManager Instancia { get; private set; }
 
-    [Header("Referências de UI")]
-    [Tooltip("Componente Image que exibe os sprites das mãos/arma.")]
-    [SerializeField] private Image imagemMaos;
+    [Header("Referências de UI (Duas Mãos)")]
+    [FormerlySerializedAs("imagemMaos")]
+    [Tooltip("Image da mão direita (Escopeta: Idle e Tiro). Permanece visível durante o Melee.")]
+    [SerializeField] private Image imagemMaoDireita;
+    [Tooltip("Image da mão esquerda (Bastão / Grab). Aparece apenas durante o ataque Melee ou Grab.")]
+    [SerializeField] private Image imagemMaoEsquerda;
     [Tooltip("RectTransform pai usado para o balanço de caminhada e respiração.")]
     [SerializeField] private RectTransform containerBalanco;
-    [Tooltip("Estica o container para ocupar a tela inteira, permitindo alinhar animações tanto na esquerda (0,0) quanto na direita (1,0).")]
+    [Tooltip("Estica o container para ocupar a tela inteira, permitindo alinhar animações na esquerda (0,0) e na direita (1,0).")]
     [SerializeField] private bool esticarContainerTelaCheia = true;
     [Tooltip("Ajusta automaticamente o tamanho do Image para a resolução original de cada frame.")]
     [SerializeField] private bool usarTamanhoNativoPorFrame = true;
 
-    [Header("Configuração Idle (Canto Inferior Direito)")]
+    [Header("Configuração Idle - Mão Direita")]
     [SerializeField] private Sprite frameIdle;
     [SerializeField] private Vector2 ancoraEPivoIdle = new Vector2(1f, 0f);
     [SerializeField] private Vector2 offsetPosicaoIdle = new Vector2(30f, -35f);
@@ -61,15 +65,15 @@ public class MaosUIManager : MonoBehaviour
     {
         fps = 16f,
         ancoraEPivo = new Vector2(0f, 0f),
-        offsetPosicao = new Vector2(-30f, -35f),
+        offsetPosicao = new Vector2(-35f, -25f),
         escala = 1f
     };
 
     [SerializeField] private AnimacaoFramesUI animacaoMelee = new AnimacaoFramesUI
     {
-        fps = 20f,
+        fps = 24f,
         ancoraEPivo = new Vector2(0f, 0f),
-        offsetPosicao = new Vector2(-30f, -35f),
+        offsetPosicao = new Vector2(-35f, -25f),
         escala = 1f
     };
 
@@ -97,28 +101,54 @@ public class MaosUIManager : MonoBehaviour
     [SerializeField] private Vector3 forcaGolpeMelee = new Vector3(35f, -15f, 0f);
     [SerializeField] private float duracaoGolpeMelee = 0.24f;
 
-    private EstadoMaosUI estadoAtual = EstadoMaosUI.Idle;
-    private AnimacaoFramesUI animacaoAtiva;
-    private int frameAtual = 0;
-    private float cronometroFrame = 0f;
-    private bool estaAndando = false;
+    // Estado independente da Mão Direita (Idle / Tiro)
+    private bool atirandoDireita = false;
+    private int frameDireita = 0;
+    private float cronometroDireita = 0f;
+
+    // Estado independente da Mão Esquerda (Oculta / Melee / Grab)
+    private EstadoMaosUI estadoEsquerda = EstadoMaosUI.Idle; // Idle aqui significa oculta
+    private AnimacaoFramesUI animacaoAtivaEsquerda;
+    private int frameEsquerda = 0;
+    private float cronometroEsquerda = 0f;
     private bool segurandoUltimoFrameGrab = false;
 
-    private RectTransform rectImagem;
+    private bool estaAndando = false;
+
+    private RectTransform rectDireita;
+    private RectTransform rectEsquerda;
     private Vector2 posBaseContainer;
     private Vector3 rotBaseContainer;
-    private Vector3 posBaseImagem;
-    private Vector3 escalaBaseImagem;
-    private Vector3 rotBaseImagem;
+
+    private Vector3 posBaseDireita;
+    private Vector3 escalaBaseDireita;
+    private Vector3 rotBaseDireita;
+
+    private Vector3 posBaseEsquerda;
+    private Vector3 escalaBaseEsquerda;
+    private Vector3 rotBaseEsquerda;
 
     private Tween tweenBalancoX;
     private Tween tweenBalancoY;
     private Tween tweenBalancoRot;
-    private Tween tweenAcaoPos;
-    private Tween tweenAcaoEscala;
-    private Tween tweenAcaoRot;
 
-    public EstadoMaosUI EstadoAtual => estadoAtual;
+    private Tween tweenDireitaPos;
+    private Tween tweenDireitaEscala;
+
+    private Tween tweenEsquerdaPos;
+    private Tween tweenEsquerdaRot;
+
+    public EstadoMaosUI EstadoAtual
+    {
+        get
+        {
+            if (estadoEsquerda == EstadoMaosUI.Melee || estadoEsquerda == EstadoMaosUI.Grab)
+                return estadoEsquerda;
+            if (atirandoDireita)
+                return EstadoMaosUI.Tiro;
+            return EstadoMaosUI.Idle;
+        }
+    }
 
     private void Awake()
     {
@@ -129,20 +159,34 @@ public class MaosUIManager : MonoBehaviour
         }
         Instancia = this;
 
-        if (imagemMaos == null)
-        {
-            imagemMaos = GetComponentInChildren<Image>();
-        }
-
-        if (imagemMaos != null)
-        {
-            rectImagem = imagemMaos.rectTransform;
-            rotBaseImagem = rectImagem.localEulerAngles;
-        }
-
         if (containerBalanco == null)
         {
             containerBalanco = GetComponent<RectTransform>();
+        }
+
+        if (imagemMaoDireita == null)
+        {
+            imagemMaoDireita = GetComponentInChildren<Image>();
+        }
+
+        // Se a imagem da mão esquerda ainda não foi criada na cena, clona a direita automaticamente
+        if (imagemMaoEsquerda == null && imagemMaoDireita != null)
+        {
+            Image clone = Instantiate(imagemMaoDireita, containerBalanco != null ? containerBalanco : transform);
+            clone.name = "Imagem_Mao_Esquerda";
+            imagemMaoEsquerda = clone;
+        }
+
+        if (imagemMaoDireita != null)
+        {
+            rectDireita = imagemMaoDireita.rectTransform;
+            rotBaseDireita = rectDireita.localEulerAngles;
+        }
+
+        if (imagemMaoEsquerda != null)
+        {
+            rectEsquerda = imagemMaoEsquerda.rectTransform;
+            rotBaseEsquerda = rectEsquerda.localEulerAngles;
         }
 
         if (containerBalanco != null)
@@ -168,36 +212,62 @@ public class MaosUIManager : MonoBehaviour
 
     private void Update()
     {
-        if (estadoAtual == EstadoMaosUI.Idle || animacaoAtiva == null || animacaoAtiva.frames.Count == 0)
-        {
+        AtualizarAnimacaoMaoDireita();
+        AtualizarAnimacaoMaoEsquerda();
+    }
+
+    private void AtualizarAnimacaoMaoDireita()
+    {
+        if (!atirandoDireita || animacaoTiro == null || animacaoTiro.frames.Count == 0)
             return;
-        }
 
-        if (estadoAtual == EstadoMaosUI.Grab && segurandoUltimoFrameGrab && frameAtual >= animacaoAtiva.frames.Count - 1)
+        cronometroDireita += Time.deltaTime;
+        float intervalo = 1f / Mathf.Max(1f, animacaoTiro.fps);
+
+        if (cronometroDireita >= intervalo)
         {
-            return;
-        }
+            cronometroDireita -= intervalo;
+            frameDireita++;
 
-        cronometroFrame += Time.deltaTime;
-        float intervalo = 1f / Mathf.Max(1f, animacaoAtiva.fps);
-
-        if (cronometroFrame >= intervalo)
-        {
-            cronometroFrame -= intervalo;
-            frameAtual++;
-
-            if (frameAtual < animacaoAtiva.frames.Count)
+            if (frameDireita < animacaoTiro.frames.Count)
             {
-                AplicarSprite(animacaoAtiva.frames[frameAtual]);
-            }
-            else if (estadoAtual == EstadoMaosUI.Grab && segurandoUltimoFrameGrab)
-            {
-                frameAtual = animacaoAtiva.frames.Count - 1;
-                AplicarSprite(animacaoAtiva.frames[frameAtual]);
+                AplicarSprite(imagemMaoDireita, animacaoTiro.frames[frameDireita]);
             }
             else
             {
-                VoltarParaIdle();
+                VoltarMaoDireitaParaIdle();
+            }
+        }
+    }
+
+    private void AtualizarAnimacaoMaoEsquerda()
+    {
+        if (estadoEsquerda == EstadoMaosUI.Idle || animacaoAtivaEsquerda == null || animacaoAtivaEsquerda.frames.Count == 0)
+            return;
+
+        if (estadoEsquerda == EstadoMaosUI.Grab && segurandoUltimoFrameGrab && frameEsquerda >= animacaoAtivaEsquerda.frames.Count - 1)
+            return;
+
+        cronometroEsquerda += Time.deltaTime;
+        float intervalo = 1f / Mathf.Max(1f, animacaoAtivaEsquerda.fps);
+
+        if (cronometroEsquerda >= intervalo)
+        {
+            cronometroEsquerda -= intervalo;
+            frameEsquerda++;
+
+            if (frameEsquerda < animacaoAtivaEsquerda.frames.Count)
+            {
+                AplicarSprite(imagemMaoEsquerda, animacaoAtivaEsquerda.frames[frameEsquerda]);
+            }
+            else if (estadoEsquerda == EstadoMaosUI.Grab && segurandoUltimoFrameGrab)
+            {
+                frameEsquerda = animacaoAtivaEsquerda.frames.Count - 1;
+                AplicarSprite(imagemMaoEsquerda, animacaoAtivaEsquerda.frames[frameEsquerda]);
+            }
+            else
+            {
+                OcultarMaoEsquerda();
             }
         }
     }
@@ -212,109 +282,159 @@ public class MaosUIManager : MonoBehaviour
 
     public void TocarTiro()
     {
-        segurandoUltimoFrameGrab = false;
-        IniciarAnimacaoFrames(EstadoMaosUI.Tiro, animacaoTiro, "Animacao Tiro");
-
-        if (rectImagem != null)
+        if (animacaoTiro == null || animacaoTiro.frames == null || animacaoTiro.frames.Count == 0 || animacaoTiro.frames[0] == null)
         {
-            ResetarTransformImagem();
-            tweenAcaoPos = Tween.PunchLocalPosition(rectImagem, forcaCoiceTiro, duracaoCoiceTiro, frequency: 12);
-            tweenAcaoEscala = Tween.PunchScale(rectImagem, forcaEscalaTiro, duracaoCoiceTiro * 0.9f, frequency: 12);
+            Debug.LogWarning("[MaosUIManager] 'Animacao Tiro' está sem frames atribuídos no Inspector!");
+            VoltarMaoDireitaParaIdle();
+            return;
+        }
+
+        atirandoDireita = true;
+        frameDireita = 0;
+        cronometroDireita = 0f;
+
+        if (imagemMaoDireita != null) imagemMaoDireita.enabled = true;
+        AplicarAlinhamentoDireita(animacaoTiro.ancoraEPivo, animacaoTiro.offsetPosicao, animacaoTiro.escala);
+        AplicarSprite(imagemMaoDireita, animacaoTiro.frames[0]);
+
+        if (rectDireita != null)
+        {
+            ResetarTransformDireita();
+            tweenDireitaPos = Tween.PunchLocalPosition(rectDireita, forcaCoiceTiro, duracaoCoiceTiro, frequency: 12);
+            tweenDireitaEscala = Tween.PunchScale(rectDireita, forcaEscalaTiro, duracaoCoiceTiro * 0.9f, frequency: 12);
         }
     }
 
     public void TocarGrab(bool segurarNoFinal = false)
     {
         segurandoUltimoFrameGrab = segurarNoFinal;
-        IniciarAnimacaoFrames(EstadoMaosUI.Grab, animacaoGrab, "Animacao Grab");
+        IniciarAnimacaoMaoEsquerda(EstadoMaosUI.Grab, animacaoGrab, "Animacao Grab");
 
-        if (rectImagem != null)
+        if (rectEsquerda != null)
         {
-            ResetarTransformImagem();
-            tweenAcaoPos = Tween.PunchLocalPosition(rectImagem, forcaAvancoGrab, duracaoAvancoGrab, frequency: 10);
+            ResetarTransformEsquerda();
+            tweenEsquerdaPos = Tween.PunchLocalPosition(rectEsquerda, forcaAvancoGrab, duracaoAvancoGrab, frequency: 10);
         }
     }
 
     public void FinalizarGrab()
     {
         segurandoUltimoFrameGrab = false;
-        if (estadoAtual == EstadoMaosUI.Grab)
+        if (estadoEsquerda == EstadoMaosUI.Grab)
         {
-            VoltarParaIdle();
+            OcultarMaoEsquerda();
         }
     }
 
     public void TocarMelee()
     {
         segurandoUltimoFrameGrab = false;
-        IniciarAnimacaoFrames(EstadoMaosUI.Melee, animacaoMelee, "Animacao Melee");
+        IniciarAnimacaoMaoEsquerda(EstadoMaosUI.Melee, animacaoMelee, "Animacao Melee");
 
-        if (rectImagem != null)
+        if (rectEsquerda != null)
         {
-            ResetarTransformImagem();
-            tweenAcaoPos = Tween.PunchLocalPosition(rectImagem, forcaGolpeMelee, duracaoGolpeMelee, frequency: 10);
-            tweenAcaoRot = Tween.PunchLocalRotation(rectImagem, new Vector3(0f, 0f, -10f), duracaoGolpeMelee, frequency: 10);
+            ResetarTransformEsquerda();
+            tweenEsquerdaPos = Tween.PunchLocalPosition(rectEsquerda, forcaGolpeMelee, duracaoGolpeMelee, frequency: 10);
+            tweenEsquerdaRot = Tween.PunchLocalRotation(rectEsquerda, new Vector3(0f, 0f, -10f), duracaoGolpeMelee, frequency: 10);
         }
     }
 
     public void VoltarParaIdle()
     {
-        estadoAtual = EstadoMaosUI.Idle;
-        animacaoAtiva = null;
-        frameAtual = 0;
-        cronometroFrame = 0f;
-
-        AplicarAlinhamento(ancoraEPivoIdle, offsetPosicaoIdle, escalaIdle);
-        AplicarSprite(frameIdle);
-        ResetarTransformImagem();
+        VoltarMaoDireitaParaIdle();
+        OcultarMaoEsquerda();
         AtualizarTweenLocomocao();
     }
 
-    private void IniciarAnimacaoFrames(EstadoMaosUI novoEstado, AnimacaoFramesUI dadosAnimacao, string nomeAnimacao)
+    private void VoltarMaoDireitaParaIdle()
     {
-        estadoAtual = novoEstado;
-        animacaoAtiva = dadosAnimacao;
-        frameAtual = 0;
-        cronometroFrame = 0f;
+        atirandoDireita = false;
+        frameDireita = 0;
+        cronometroDireita = 0f;
 
-        if (dadosAnimacao != null && dadosAnimacao.frames != null && dadosAnimacao.frames.Count > 0 && dadosAnimacao.frames[0] != null)
+        if (imagemMaoDireita != null) imagemMaoDireita.enabled = true;
+        AplicarAlinhamentoDireita(ancoraEPivoIdle, offsetPosicaoIdle, escalaIdle);
+        AplicarSprite(imagemMaoDireita, frameIdle);
+        ResetarTransformDireita();
+    }
+
+    private void OcultarMaoEsquerda()
+    {
+        estadoEsquerda = EstadoMaosUI.Idle;
+        animacaoAtivaEsquerda = null;
+        frameEsquerda = 0;
+        cronometroEsquerda = 0f;
+        segurandoUltimoFrameGrab = false;
+
+        ResetarTransformEsquerda();
+        if (imagemMaoEsquerda != null)
         {
-            AplicarAlinhamento(dadosAnimacao.ancoraEPivo, dadosAnimacao.offsetPosicao, dadosAnimacao.escala);
-            AplicarSprite(dadosAnimacao.frames[0]);
+            imagemMaoEsquerda.enabled = false;
         }
-        else
+    }
+
+    private void IniciarAnimacaoMaoEsquerda(EstadoMaosUI novoEstado, AnimacaoFramesUI dadosAnimacao, string nomeAnimacao)
+    {
+        if (dadosAnimacao == null || dadosAnimacao.frames == null || dadosAnimacao.frames.Count == 0 || dadosAnimacao.frames[0] == null)
         {
             Debug.LogWarning($"[MaosUIManager] '{nomeAnimacao}' está sem frames atribuídos no Inspector!");
-            VoltarParaIdle();
+            OcultarMaoEsquerda();
+            return;
         }
+
+        estadoEsquerda = novoEstado;
+        animacaoAtivaEsquerda = dadosAnimacao;
+        frameEsquerda = 0;
+        cronometroEsquerda = 0f;
+
+        if (imagemMaoEsquerda != null) imagemMaoEsquerda.enabled = true;
+        AplicarAlinhamentoEsquerda(dadosAnimacao.ancoraEPivo, dadosAnimacao.offsetPosicao, dadosAnimacao.escala);
+        AplicarSprite(imagemMaoEsquerda, dadosAnimacao.frames[0]);
     }
 
-    private void AplicarAlinhamento(Vector2 ancoraEPivo, Vector2 offset, float escala)
+    private void AplicarAlinhamentoDireita(Vector2 ancoraEPivo, Vector2 offset, float escala)
     {
-        if (rectImagem == null) return;
+        if (rectDireita == null) return;
 
-        PararTweensAcao();
+        PararTweensDireita();
 
-        rectImagem.anchorMin = ancoraEPivo;
-        rectImagem.anchorMax = ancoraEPivo;
-        rectImagem.pivot = ancoraEPivo;
-        rectImagem.anchoredPosition = offset;
-        rectImagem.localScale = Vector3.one * Mathf.Max(0.01f, escala);
-        rectImagem.localEulerAngles = rotBaseImagem;
+        rectDireita.anchorMin = ancoraEPivo;
+        rectDireita.anchorMax = ancoraEPivo;
+        rectDireita.pivot = ancoraEPivo;
+        rectDireita.anchoredPosition = offset;
+        rectDireita.localScale = Vector3.one * Mathf.Max(0.01f, escala);
+        rectDireita.localEulerAngles = rotBaseDireita;
 
-        posBaseImagem = rectImagem.localPosition;
-        escalaBaseImagem = rectImagem.localScale;
+        posBaseDireita = rectDireita.localPosition;
+        escalaBaseDireita = rectDireita.localScale;
     }
 
-    private void AplicarSprite(Sprite sprite)
+    private void AplicarAlinhamentoEsquerda(Vector2 ancoraEPivo, Vector2 offset, float escala)
     {
-        if (imagemMaos == null || sprite == null) return;
+        if (rectEsquerda == null) return;
 
-        imagemMaos.sprite = sprite;
+        PararTweensEsquerda();
+
+        rectEsquerda.anchorMin = ancoraEPivo;
+        rectEsquerda.anchorMax = ancoraEPivo;
+        rectEsquerda.pivot = ancoraEPivo;
+        rectEsquerda.anchoredPosition = offset;
+        rectEsquerda.localScale = Vector3.one * Mathf.Max(0.01f, escala);
+        rectEsquerda.localEulerAngles = rotBaseEsquerda;
+
+        posBaseEsquerda = rectEsquerda.localPosition;
+        escalaBaseEsquerda = rectEsquerda.localScale;
+    }
+
+    private void AplicarSprite(Image destino, Sprite sprite)
+    {
+        if (destino == null || sprite == null) return;
+
+        destino.sprite = sprite;
 
         if (usarTamanhoNativoPorFrame)
         {
-            imagemMaos.SetNativeSize();
+            destino.SetNativeSize();
         }
     }
 
@@ -370,23 +490,40 @@ public class MaosUIManager : MonoBehaviour
         }
     }
 
-    private void ResetarTransformImagem()
+    private void ResetarTransformDireita()
     {
-        PararTweensAcao();
+        PararTweensDireita();
 
-        if (rectImagem != null)
+        if (rectDireita != null)
         {
-            rectImagem.localPosition = posBaseImagem;
-            rectImagem.localScale = escalaBaseImagem;
-            rectImagem.localEulerAngles = rotBaseImagem;
+            rectDireita.localPosition = posBaseDireita;
+            rectDireita.localScale = escalaBaseDireita;
+            rectDireita.localEulerAngles = rotBaseDireita;
         }
     }
 
-    private void PararTweensAcao()
+    private void ResetarTransformEsquerda()
     {
-        if (tweenAcaoPos.isAlive) tweenAcaoPos.Stop();
-        if (tweenAcaoEscala.isAlive) tweenAcaoEscala.Stop();
-        if (tweenAcaoRot.isAlive) tweenAcaoRot.Stop();
+        PararTweensEsquerda();
+
+        if (rectEsquerda != null)
+        {
+            rectEsquerda.localPosition = posBaseEsquerda;
+            rectEsquerda.localScale = escalaBaseEsquerda;
+            rectEsquerda.localEulerAngles = rotBaseEsquerda;
+        }
+    }
+
+    private void PararTweensDireita()
+    {
+        if (tweenDireitaPos.isAlive) tweenDireitaPos.Stop();
+        if (tweenDireitaEscala.isAlive) tweenDireitaEscala.Stop();
+    }
+
+    private void PararTweensEsquerda()
+    {
+        if (tweenEsquerdaPos.isAlive) tweenEsquerdaPos.Stop();
+        if (tweenEsquerdaRot.isAlive) tweenEsquerdaRot.Stop();
     }
 
     private void PararTweensLocomocao()
@@ -399,6 +536,7 @@ public class MaosUIManager : MonoBehaviour
     private void OnDisable()
     {
         PararTweensLocomocao();
-        ResetarTransformImagem();
+        ResetarTransformDireita();
+        ResetarTransformEsquerda();
     }
 }
