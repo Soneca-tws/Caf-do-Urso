@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
+  m_Name: "Interl\xFAdio - noite"
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
+  sequenceID: 
+  lines:
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Bom j\xE1 deu a minha hora por aqui, mal espero pra poder dormir um pouco."
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: Mas nossa em .. que sono ...
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "T\xF4 com tanto sono que .. poderia at\xE9 tirar um cochilo aqui encostado
+      nessa mesa n\xE9 haha"
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: haha
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: ai imagina ...
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: zzz
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: zzz
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: zz
+    tags: []
+    estadoDoNPC: 0
+  proximoDialogo: {fileID: 0}
+  receitaDesejada: []
+  dialogoSucesso: {fileID: 0}
+  dialogoErro: {fileID: 0}

@@ -13,6 +13,12 @@ public class TurnoDiaManager : MonoBehaviour
     [Tooltip("Tempo de espera (em segundos) após o fim do interlúdio e abertura da cena antes do 1º cliente entrar.")]
     [SerializeField] private float atrasoPrimeiroCliente = 2.0f;
 
+    [Header("Interlúdio Final (Fim do Dia)")]
+    [Tooltip("Se preenchido, toca este diálogo após o último cliente sair, antes de ir para a noite.")]
+    [SerializeField] private DialogueSequence dialogoInterludioFinal;
+    [Tooltip("Tempo de espera (em segundos) após a saída do último cliente antes de iniciar o interlúdio final.")]
+    [SerializeField] private float atrasoInicioInterludioFinal = 1.0f;
+
     [Header("Fila de Clientes da Cena")]
     [Tooltip("Arraste os clientes da Hierarchy (Malandro Chamado Jorge, Rita Cadillac) na ordem de entrada.")]
     [SerializeField] private List<ClienteMovimento> filaDeClientes = new List<ClienteMovimento>();
@@ -105,10 +111,7 @@ public class TurnoDiaManager : MonoBehaviour
     {
         if (indiceClienteAtual >= filaDeClientes.Count)
         {
-            if (FadeManager.Instancia != null)
-            {
-                FadeManager.Instancia.TransicaoParaNoite();
-            }
+            EncerrarAtendimentoDoDia();
             return;
         }
 
@@ -142,12 +145,69 @@ public class TurnoDiaManager : MonoBehaviour
 
         indiceClienteAtual++;
 
+        // Se já não há mais clientes na fila, não espera o intervalo padrão entre clientes
+        if (indiceClienteAtual >= filaDeClientes.Count)
+        {
+            EncerrarAtendimentoDoDia();
+            return;
+        }
+
         tweenEspera.Stop();
         tweenEspera = Tween.Delay(Mathf.Max(0f, intervaloEntreClientes), ChamarProximoCliente);
+    }
+
+    private void EncerrarAtendimentoDoDia()
+    {
+        if (dialogoInterludioFinal != null && dialogueRunner != null)
+        {
+            if (cameraTransition != null)
+            {
+                cameraTransition.DefinirTravaPrateleira(true);
+            }
+
+            tweenEspera.Stop();
+            tweenEspera = Tween.Delay(Mathf.Max(0f, atrasoInicioInterludioFinal), IniciarInterludioFinal);
+        }
+        else
+        {
+            FinalizarTurnoParaNoite();
+        }
+    }
+
+    private void IniciarInterludioFinal()
+    {
+        dialogueRunner.OnDialogueEnded += AoTerminarInterludioFinal;
+        dialogueRunner.StartDialogue(dialogoInterludioFinal);
+    }
+
+    private void AoTerminarInterludioFinal()
+    {
+        dialogueRunner.OnDialogueEnded -= AoTerminarInterludioFinal;
+
+        if (DialogueView.Instancia != null)
+        {
+            DialogueView.Instancia.ForcarFechamento();
+        }
+
+        FinalizarTurnoParaNoite();
+    }
+
+    private void FinalizarTurnoParaNoite()
+    {
+        if (FadeManager.Instancia != null)
+        {
+            FadeManager.Instancia.TransicaoParaNoite();
+        }
     }
 
     private void OnDestroy()
     {
         tweenEspera.Stop();
+
+        if (dialogueRunner != null)
+        {
+            dialogueRunner.OnDialogueEnded -= AoTerminarInterludio;
+            dialogueRunner.OnDialogueEnded -= AoTerminarInterludioFinal;
+        }
     }
 }

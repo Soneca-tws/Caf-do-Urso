@@ -2416,6 +2416,8 @@ MonoBehaviour:
   cameraTransition: {fileID: 1432023960}
   atrasoInicioInterludio: 0.6
   atrasoPrimeiroCliente: 2
+  dialogoInterludioFinal: {fileID: 11400000, guid: f456b437b759a53459513c38d0086a8d, type: 2}
+  atrasoInicioInterludioFinal: 1
   filaDeClientes:
   - {fileID: 332472651}
   - {fileID: 1518924309}
