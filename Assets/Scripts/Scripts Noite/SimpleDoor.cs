@@ -12,6 +12,8 @@ public class SimpleDoor : MonoBehaviour
     [SerializeField] private float openAngle = 95f;
     [SerializeField] private float openSpeed = 550f;
     [SerializeField] private bool hingeOnRight = false;
+    [Tooltip("Ajuste fino (em metros) para deslocar a dobradiça para dentro ou para fora da borda.")]
+    [SerializeField] private float recuoDobradica = 0.05f;
 
     [Header("Interação com Tecla E e UI")]
     [SerializeField] private TextMeshProUGUI textoAvisoUI;
@@ -34,6 +36,7 @@ public class SimpleDoor : MonoBehaviour
     private Rigidbody playerRb;
 
     private bool isOpen = false;
+    private Vector3 centroPorta;
     private Vector3 hingePoint;
     private Vector3 widthAxis;
     private Vector3 normalAxis;
@@ -68,6 +71,7 @@ public class SimpleDoor : MonoBehaviour
 
     private void CalcularDobradica()
     {
+        solidCollider = null;
         foreach (BoxCollider col in GetComponents<BoxCollider>())
         {
             if (!col.isTrigger)
@@ -77,31 +81,56 @@ public class SimpleDoor : MonoBehaviour
             }
         }
 
-        float sizeX = solidCollider != null
-            ? solidCollider.size.x * Mathf.Abs(transform.lossyScale.x)
-            : Mathf.Abs(transform.lossyScale.x);
+        Vector3 localSize = solidCollider != null ? solidCollider.size : Vector3.one;
+        Vector3 lossyScale = transform.lossyScale;
 
-        float sizeZ = solidCollider != null
-            ? solidCollider.size.z * Mathf.Abs(transform.lossyScale.z)
-            : Mathf.Abs(transform.lossyScale.z);
-
-        // Detecta automaticamente se a largura da porta está no eixo X ou no eixo Z
-        float doorWidth;
-        if (sizeZ > sizeX)
+        // Calcula os 3 vetores do collider no espaço do mundo
+        Vector3[] eixosMundo = new Vector3[3]
         {
-            widthAxis = transform.forward;
-            normalAxis = transform.right;
-            doorWidth = sizeZ;
-        }
-        else
+            transform.right * (localSize.x * Mathf.Abs(lossyScale.x)),
+            transform.up * (localSize.y * Mathf.Abs(lossyScale.y)),
+            transform.forward * (localSize.z * Mathf.Abs(lossyScale.z))
+        };
+
+        // Projeta no chão (plano XZ) para descobrir qual eixo é a largura e qual é a espessura,
+        // independente de rotações (-90, 0, -90) vindas do arquivo 3D.
+        int indiceLargura = 0;
+        int indiceEspessura = 1;
+        float maiorLargura = -1f;
+        float segundaLargura = -1f;
+
+        for (int i = 0; i < 3; i++)
         {
-            widthAxis = transform.right;
-            normalAxis = transform.forward;
-            doorWidth = sizeX;
+            float compHorizontal = Vector3.ProjectOnPlane(eixosMundo[i], Vector3.up).magnitude;
+            if (compHorizontal > maiorLargura)
+            {
+                segundaLargura = maiorLargura;
+                indiceEspessura = indiceLargura;
+
+                maiorLargura = compHorizontal;
+                indiceLargura = i;
+            }
+            else if (compHorizontal > segundaLargura)
+            {
+                segundaLargura = compHorizontal;
+                indiceEspessura = i;
+            }
         }
 
+        widthAxis = Vector3.ProjectOnPlane(eixosMundo[indiceLargura], Vector3.up).normalized;
+        normalAxis = Vector3.ProjectOnPlane(eixosMundo[indiceEspessura], Vector3.up).normalized;
+
+        if (widthAxis.sqrMagnitude < 0.001f) widthAxis = Vector3.right;
+        if (normalAxis.sqrMagnitude < 0.001f) normalAxis = Vector3.forward;
+
+        // Usa o centro real do BoxCollider em vez do pivô deslocado da malha 3D
+        centroPorta = solidCollider != null
+            ? transform.TransformPoint(solidCollider.center)
+            : transform.position;
+
+        float halfWidth = Mathf.Max(0.05f, (maiorLargura * 0.5f) - recuoDobradica);
         float sideMultiplier = hingeOnRight ? 1f : -1f;
-        hingePoint = transform.position + widthAxis * (doorWidth * 0.5f * sideMultiplier);
+        hingePoint = centroPorta + widthAxis * (halfWidth * sideMultiplier);
     }
 
     private void Update()
@@ -160,8 +189,8 @@ public class SimpleDoor : MonoBehaviour
 
         if (refPosicao == null || refVisao == null) return false;
 
-        Vector3 centroPorta = solidCollider != null ? solidCollider.bounds.center : transform.position;
-        Vector3 dirParaPorta = centroPorta - refPosicao.position;
+        Vector3 centroAlvo = solidCollider != null ? solidCollider.bounds.center : centroPorta;
+        Vector3 dirParaPorta = centroAlvo - refPosicao.position;
         dirParaPorta.y = 0f;
 
         if (dirParaPorta.magnitude > distanciaInteracao) return false;
@@ -240,10 +269,11 @@ public class SimpleDoor : MonoBehaviour
         gameObject.layer = LayerMask.NameToLayer("Default");
 
         // Garante que a porta abra sempre para longe do lado em que o jogador está
-        Vector3 toPlayer = playerPosition - transform.position;
+        Vector3 toPlayer = playerPosition - centroPorta;
         float playerSide = Vector3.Dot(normalAxis, toPlayer) >= 0f ? 1f : -1f;
         float sideMultiplier = hingeOnRight ? 1f : -1f;
-        float swingSign = Mathf.Sign(Vector3.Dot(Vector3.Cross(Vector3.up, widthAxis), normalAxis));
+        float dotCross = Vector3.Dot(Vector3.Cross(Vector3.up, widthAxis), normalAxis);
+        float swingSign = dotCross >= 0f ? 1f : -1f;
 
         targetAngle = openAngle * playerSide * sideMultiplier * swingSign;
 
@@ -264,7 +294,7 @@ public class SimpleDoor : MonoBehaviour
         );
 
         if (openSound != null)
-            AudioSource.PlayClipAtPoint(openSound, transform.position, soundVolume);
+            AudioSource.PlayClipAtPoint(openSound, centroPorta, soundVolume);
     }
 
     private void MostrarAviso(bool visivel)
