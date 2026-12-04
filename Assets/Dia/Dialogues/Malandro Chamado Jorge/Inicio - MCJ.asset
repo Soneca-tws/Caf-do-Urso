@@ -26,20 +26,20 @@ MonoBehaviour:
     text: "Aonde j\xE1 se viu o barista dormir no expediente ???"
     tags: []
     estadoDoNPC: 5
-  - author: Malandro Chamado Jorge
+  - author: 
     ehOBarista: 0
     ehNarracao: 1
     text: "O Malandro Chamado Jorge, \xE9 um cara bastante peculiar e conhecido na
       sua cidade, e talvez at\xE9 no mundo. "
     tags: []
     estadoDoNPC: 0
-  - author: Malandro Chamado Jorge
+  - author: 
     ehOBarista: 0
     ehNarracao: 1
     text: "(boatos dizem que ele conhece o presidente e at\xE9 o papa.)\r\n "
     tags: []
     estadoDoNPC: 0
-  - author: Malandro Chamado Jorge
+  - author: 
     ehOBarista: 0
     ehNarracao: 1
     text: "Ele DESTESTA quando as pessoas abreviam seu nome para algo como Jorge,
