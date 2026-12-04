@@ -27,7 +27,7 @@ MonoBehaviour:
     text: 'Juruna eu fui expulsa da banda que eu era vocalista '
     tags: []
     estadoDoNPC: 4
-  - author: Rita Cadillac
+  - author: Juruna, O barista
     ehOBarista: 1
     ehNarracao: 0
     text: "Po Rita Logo agora que voc\xEAs estavam indo t\xE3o bem, o que aconteceu
@@ -47,19 +47,13 @@ MonoBehaviour:
     text: "e assim desse jeito, s\xF3 me expulsaram "
     tags: []
     estadoDoNPC: 4
-  - author: Rita Cadillac
+  - author: Juruna, O barista
     ehOBarista: 1
     ehNarracao: 0
     text: "Rita que noticia terr\xEDvel, sinto muito que isso tenha ocorrido com
       voc\xEA. "
     tags: []
     estadoDoNPC: 4
-  - author: Rita Cadillac
-    ehOBarista: 0
-    ehNarracao: 0
-    text: "Normalmente sou eu que me despe\xE7o das pessoas e nunca o contr\xE1rio. "
-    tags: []
-    estadoDoNPC: 5
   - author: Rita Cadillac
     ehOBarista: 0
     ehNarracao: 0
@@ -73,7 +67,7 @@ MonoBehaviour:
       negra no meio do rebanho mesmo. "
     tags: []
     estadoDoNPC: 5
-  - author: Rita Cadillac
+  - author: Juruna, O barista
     ehOBarista: 1
     ehNarracao: 0
     text: "Rita eu sempre achei que eles te limitavam, agora voc\xEA pode tomar o
@@ -93,13 +87,7 @@ MonoBehaviour:
       voc\xEA."
     tags: []
     estadoDoNPC: 3
-  - author: Rita Cadillac
-    ehOBarista: 1
-    ehNarracao: 0
-    text: Volte sempre Rita :)
-    tags: []
-    estadoDoNPC: 3
-  - author: Rita Cadillac
+  - author: Juruna, O barista
     ehOBarista: 1
     ehNarracao: 0
     text: Volte sempre Rita :)

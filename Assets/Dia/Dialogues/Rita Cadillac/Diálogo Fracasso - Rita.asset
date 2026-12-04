@@ -13,7 +13,19 @@ MonoBehaviour:
   m_Name: "Di\xE1logo Fracasso - Rita"
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
   sequenceID: 
-  lines: []
+  lines:
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "JURUNA TU T\xC1 ZOANDO COM A MINHA CARA ?????????????????????????"
+    tags: []
+    estadoDoNPC: 5
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: VAI SE ****** JURUNA ?????????????????????????
+    tags: []
+    estadoDoNPC: 5
   proximoDialogo: {fileID: 0}
   receitaDesejada: []
   dialogoSucesso: {fileID: 0}
