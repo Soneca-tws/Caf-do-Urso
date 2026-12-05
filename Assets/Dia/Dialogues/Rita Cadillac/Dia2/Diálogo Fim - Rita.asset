@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
+  m_Name: "Di\xE1logo Fim - Rita"
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
+  sequenceID: 
+  lines:
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Agora que voc\xEA t\xE1 mais calma, o que aconteceu rita pra voc\xEA ter
+      chegado aqui com tanta raiva ? "
+    tags: []
+    estadoDoNPC: 3
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: 'Juruna eu fui expulsa da banda que eu era vocalista '
+    tags: []
+    estadoDoNPC: 4
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Po Rita Logo agora que voc\xEAs estavam indo t\xE3o bem, o que aconteceu
+      ? "
+    tags: []
+    estadoDoNPC: 4
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: 'Eles falaram que o estilo musical que a gente cantava estava se distanciando
+      do que eles de fato queriam. '
+    tags: []
+    estadoDoNPC: 5
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "e assim desse jeito, s\xF3 me expulsaram "
+    tags: []
+    estadoDoNPC: 4
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Rita que noticia terr\xEDvel, sinto muito que isso tenha ocorrido com
+      voc\xEA. "
+    tags: []
+    estadoDoNPC: 4
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Eu realmente n\xE3o esperava uma situa\xE7\xE3o assim."
+    tags: []
+    estadoDoNPC: 4
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Mas nada que seja novidade tamb\xE9m, sempre senti que eu era a ovelha
+      negra no meio do rebanho mesmo. "
+    tags: []
+    estadoDoNPC: 5
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Rita eu sempre achei que eles te limitavam, agora voc\xEA pode tomar o
+      rumo que voc\xEA quiser "
+    tags: []
+    estadoDoNPC: 4
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Verdade n\xE9 Juruna, eu vou mostrar pra eles como se faz."
+    tags: []
+    estadoDoNPC: 1
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Obrigado pelo ch\xE1 de ju\xEDzo Juruna, sempre \xE9 bom conversar com
+      voc\xEA."
+    tags: []
+    estadoDoNPC: 3
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: Volte sempre Rita :)
+    tags: []
+    estadoDoNPC: 3
+  proximoDialogo: {fileID: 0}
+  receitaDesejada: []
+  dialogoSucesso: {fileID: 0}
+  dialogoErro: {fileID: 0}
