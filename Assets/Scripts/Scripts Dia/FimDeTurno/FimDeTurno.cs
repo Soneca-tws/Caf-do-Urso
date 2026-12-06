@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using PrimeTween;
 
 public class FimDeTurno : MonoBehaviour
@@ -8,6 +10,7 @@ public class FimDeTurno : MonoBehaviour
     [Header("Referências do Sistema")]
     [SerializeField] private DialogueRunner dialogueRunner;
     [SerializeField] private CameraTransition cameraTransition;
+    [SerializeField] private Camera cameraPrincipal;
 
     [Header("1. Diálogo na Cafeteria (Fim do Expediente)")]
     [Tooltip("Tempo de espera após o último cliente sair antes de começar o diálogo final.")]
@@ -26,6 +29,18 @@ public class FimDeTurno : MonoBehaviour
     [SerializeField] private float atrasoDialogoClienteFinal = 0.65f;
     [SerializeField] private DialogueSequence dialogoClienteFinal;
 
+    [Header("Pós-Processamento e Zoom (Cliente Final)")]
+    [Tooltip("Global Volume exclusivo para o cliente final (Priority maior que o Volume do Interlúdio).")]
+    [SerializeField] private Volume volumeClienteFinal;
+    [Tooltip("Intensidade máxima da aberração cromática ao final da subida (1 = máximo).")]
+    [Range(0f, 1f)] [SerializeField] private float intensidadeMaximaAberracao = 1.0f;
+    [Tooltip("Tempo em segundos para a aberração cromática ir de 0 até o máximo.")]
+    [SerializeField] private float duracaoSubidaAberracao = 12.0f;
+    [Tooltip("Multiplicador do FOV/Tamanho da câmera no final do zoom (0.78 = aproxima 22%).")]
+    [Range(0.45f, 1f)] [SerializeField] private float fatorZoomFinal = 0.78f;
+    [Tooltip("Tempo em segundos para completar a aproximação da câmera.")]
+    [SerializeField] private float duracaoZoomCamera = 12.0f;
+
     [Header("4. Tela Final (Obrigado por Jogar)")]
     [Tooltip("Painel de UI com a mensagem 'Obrigado por jogar' (fica na frente da TelaPreta e começa desativado).")]
     [SerializeField] private GameObject telaObrigadoPorJogar;
@@ -39,7 +54,14 @@ public class FimDeTurno : MonoBehaviour
 
     private bool sequenciaIniciada = false;
     private Tween tweenAtual;
+    private Tween tweenAberracao;
+    private Tween tweenZoomCamera;
     private Action callbackDialogoAtual;
+    private ChromaticAberration chromaticAberration;
+
+    private float fovOriginal;
+    private float orthoSizeOriginal;
+    private bool cameraInicializada = false;
 
     private void Awake()
     {
@@ -53,6 +75,18 @@ public class FimDeTurno : MonoBehaviour
             cameraTransition = FindAnyObjectByType<CameraTransition>();
         }
 
+        if (cameraPrincipal == null)
+        {
+            cameraPrincipal = Camera.main;
+        }
+
+        if (cameraPrincipal != null)
+        {
+            fovOriginal = cameraPrincipal.fieldOfView;
+            orthoSizeOriginal = cameraPrincipal.orthographicSize;
+            cameraInicializada = true;
+        }
+
         if (clienteFinalObjeto != null)
         {
             clienteFinalObjeto.SetActive(false);
@@ -61,6 +95,19 @@ public class FimDeTurno : MonoBehaviour
         if (telaObrigadoPorJogar != null)
         {
             telaObrigadoPorJogar.SetActive(false);
+        }
+
+        if (volumeClienteFinal != null)
+        {
+            volumeClienteFinal.weight = 0f;
+            if (volumeClienteFinal.profile != null)
+            {
+                volumeClienteFinal.profile.TryGet(out chromaticAberration);
+                if (chromaticAberration != null)
+                {
+                    chromaticAberration.intensity.Override(0f);
+                }
+            }
         }
     }
 
@@ -140,9 +187,9 @@ public class FimDeTurno : MonoBehaviour
             clienteFinalObjeto.SetActive(true);
         }
 
-        if (somAparicaoClienteFinal != null && Camera.main != null)
+        if (somAparicaoClienteFinal != null && cameraPrincipal != null)
         {
-            AudioSource.PlayClipAtPoint(somAparicaoClienteFinal, Camera.main.transform.position);
+            AudioSource.PlayClipAtPoint(somAparicaoClienteFinal, cameraPrincipal.transform.position);
         }
 
         if (FadeManager.Instancia != null)
@@ -150,8 +197,113 @@ public class FimDeTurno : MonoBehaviour
             FadeManager.Instancia.RevelarCena();
         }
 
+        IniciarSubidaChromaticAberration();
+        IniciarZoomCamera();
+
         tweenAtual.Stop();
         tweenAtual = Tween.Delay(Mathf.Max(0f, atrasoDialogoClienteFinal), Etapa5_DialogoClienteFinal);
+    }
+
+    private void IniciarSubidaChromaticAberration()
+    {
+        if (volumeClienteFinal == null) return;
+
+        volumeClienteFinal.enabled = true;
+        volumeClienteFinal.weight = 1f;
+
+        if (chromaticAberration == null && volumeClienteFinal.profile != null)
+        {
+            volumeClienteFinal.profile.TryGet(out chromaticAberration);
+        }
+
+        if (chromaticAberration == null) return;
+
+        if (tweenAberracao.isAlive) tweenAberracao.Stop();
+
+        chromaticAberration.active = true;
+        chromaticAberration.intensity.overrideState = true;
+        chromaticAberration.intensity.Override(0f);
+
+        tweenAberracao = Tween.Custom(
+            0f,
+            intensidadeMaximaAberracao,
+            Mathf.Max(0.1f, duracaoSubidaAberracao),
+            valor =>
+            {
+                if (volumeClienteFinal != null)
+                {
+                    volumeClienteFinal.weight = 1f;
+                }
+
+                if (chromaticAberration != null)
+                {
+                    chromaticAberration.intensity.Override(valor);
+                }
+            },
+            Ease.InQuad
+        );
+    }
+
+    private void IniciarZoomCamera()
+    {
+        if (!cameraInicializada || cameraPrincipal == null) return;
+
+        if (tweenZoomCamera.isAlive) tweenZoomCamera.Stop();
+
+        float duracao = Mathf.Max(0.1f, duracaoZoomCamera);
+
+        if (cameraPrincipal.orthographic)
+        {
+            float alvoOrtho = orthoSizeOriginal * fatorZoomFinal;
+            tweenZoomCamera = Tween.Custom(
+                orthoSizeOriginal,
+                alvoOrtho,
+                duracao,
+                valor =>
+                {
+                    if (cameraPrincipal != null)
+                        cameraPrincipal.orthographicSize = valor;
+                },
+                Ease.InOutSine
+            );
+        }
+        else
+        {
+            float alvoFov = fovOriginal * fatorZoomFinal;
+            tweenZoomCamera = Tween.Custom(
+                fovOriginal,
+                alvoFov,
+                duracao,
+                valor =>
+                {
+                    if (cameraPrincipal != null)
+                        cameraPrincipal.fieldOfView = valor;
+                },
+                Ease.InOutSine
+            );
+        }
+    }
+
+    private void ResetarEfeitosFinais()
+    {
+        if (tweenAberracao.isAlive) tweenAberracao.Stop();
+        if (tweenZoomCamera.isAlive) tweenZoomCamera.Stop();
+
+        if (chromaticAberration != null)
+        {
+            chromaticAberration.intensity.Override(0f);
+        }
+
+        if (volumeClienteFinal != null)
+        {
+            volumeClienteFinal.weight = 0f;
+        }
+
+        if (cameraInicializada && cameraPrincipal != null)
+        {
+            cameraPrincipal.fieldOfView = fovOriginal;
+            cameraPrincipal.orthographicSize = orthoSizeOriginal;
+        }
     }
 
     private void Etapa5_DialogoClienteFinal()
@@ -189,6 +341,8 @@ public class FimDeTurno : MonoBehaviour
 
     private void Etapa7_MostrarObrigadoPorJogar()
     {
+        ResetarEfeitosFinais();
+
         tweenAtual.Stop();
         tweenAtual = Tween.Delay(Mathf.Max(0f, atrasoExibirObrigado), () =>
         {
@@ -260,6 +414,7 @@ public class FimDeTurno : MonoBehaviour
     private void OnDestroy()
     {
         tweenAtual.Stop();
+        ResetarEfeitosFinais();
         LimparCallbackDialogo();
     }
 }

@@ -3,6 +3,8 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using PrimeTween;
 
 public class FadeManager : MonoBehaviour
@@ -24,6 +26,12 @@ public class FadeManager : MonoBehaviour
     [Tooltip("Quanto tempo ela fica totalmente apagada antes de reaparecer.")]
     public float tempoApagada = 0.5f;
 
+    [Header("Pós-Processamento do Interlúdio (URP)")]
+    [Tooltip("Global Volume com Bloom, Film Grain e Chromatic Aberration (deve iniciar com Weight 0).")]
+    public Volume volumeInterludio;
+    [Tooltip("Intensidade do pulso de aberração cromática toda vez que a imagem surgir.")]
+    [Range(0f, 1f)] public float intensidadeAberracao = 0.32f;
+
     [Header("Cena da Noite")]
     public string nomeCenaNoite = "CenaShooter";
 
@@ -31,7 +39,9 @@ public class FadeManager : MonoBehaviour
 
     private Coroutine rotinaAtual;
     private Tween tweenDelayImagem;
+    private Tween tweenVolume;
     private Sequence sequenciaPiscada;
+    private ChromaticAberration chromaticAberration;
 
     private void Awake()
     {
@@ -41,6 +51,15 @@ public class FadeManager : MonoBehaviour
         {
             fadePanel.alpha = 1f;
             fadePanel.blocksRaycasts = true;
+        }
+
+        if (volumeInterludio != null)
+        {
+            volumeInterludio.weight = 0f;
+            if (volumeInterludio.profile != null)
+            {
+                volumeInterludio.profile.TryGet(out chromaticAberration);
+            }
         }
 
         PararImagemInterludio();
@@ -59,6 +78,7 @@ public class FadeManager : MonoBehaviour
         if (imagemInterludio == null) return;
 
         PararImagemInterludio();
+        DefinirPesoVolume(1f, 0.3f);
 
         if (atrasoEmSegundos > 0f)
         {
@@ -79,9 +99,28 @@ public class FadeManager : MonoBehaviour
         cor.a = 0f;
         imagemInterludio.color = cor;
 
-        // Sequência em loop infinito: Aparece -> Espera visível -> Some -> Espera apagada -> Repete
+        // Sequência em loop infinito: Aparece (com pulso cromático) -> Espera visível -> Some -> Espera apagada -> Repete
         sequenciaPiscada = Sequence.Create(cycles: -1)
-            .Chain(Tween.Alpha(imagemInterludio, alphaMaximoPiscada, duracaoTransicaoPiscada, Ease.InOutSine))
+            .Chain(Tween.Alpha(imagemInterludio, alphaMaximoPiscada, duracaoTransicaoPiscada, Ease.InOutSine));
+
+        if (chromaticAberration != null && intensidadeAberracao > 0f)
+        {
+            sequenciaPiscada.Group(
+                Tween.Custom(
+                    intensidadeAberracao,
+                    0f,
+                    duracaoTransicaoPiscada,
+                    valor =>
+                    {
+                        if (chromaticAberration != null)
+                            chromaticAberration.intensity.Override(valor);
+                    },
+                    Ease.OutCubic
+                )
+            );
+        }
+
+        sequenciaPiscada
             .ChainDelay(tempoVisivel)
             .Chain(Tween.Alpha(imagemInterludio, 0f, duracaoTransicaoPiscada, Ease.InOutSine))
             .ChainDelay(tempoApagada);
@@ -91,6 +130,11 @@ public class FadeManager : MonoBehaviour
     {
         tweenDelayImagem.Stop();
         sequenciaPiscada.Stop();
+
+        if (chromaticAberration != null)
+        {
+            chromaticAberration.intensity.Override(0f);
+        }
 
         if (imagemInterludio != null)
         {
@@ -103,6 +147,8 @@ public class FadeManager : MonoBehaviour
 
     public void EscurecerCena(Action aoConcluir = null)
     {
+        DefinirPesoVolume(1f, tempoFade);
+
         if (fadePanel == null)
         {
             aoConcluir?.Invoke();
@@ -115,9 +161,10 @@ public class FadeManager : MonoBehaviour
 
     public void RevelarCena()
     {
-        if (fadePanel == null) return;
-
         PararImagemInterludio();
+        DefinirPesoVolume(0f, tempoFade);
+
+        if (fadePanel == null) return;
 
         if (rotinaAtual != null) StopCoroutine(rotinaAtual);
         rotinaAtual = StartCoroutine(FadeRotina(fadePanel.alpha, 0f, false, null));
@@ -126,6 +173,7 @@ public class FadeManager : MonoBehaviour
     public void TransicaoParaNoite()
     {
         PararImagemInterludio();
+        DefinirPesoVolume(0f, 0.25f);
 
         if (fadePanel == null)
         {
@@ -135,6 +183,31 @@ public class FadeManager : MonoBehaviour
 
         if (rotinaAtual != null) StopCoroutine(rotinaAtual);
         rotinaAtual = StartCoroutine(FadeRotina(fadePanel.alpha, 1f, true, null));
+    }
+
+    private void DefinirPesoVolume(float pesoAlvo, float duracao)
+    {
+        if (volumeInterludio == null) return;
+
+        if (tweenVolume.isAlive) tweenVolume.Stop();
+
+        if (duracao <= 0f)
+        {
+            volumeInterludio.weight = pesoAlvo;
+            return;
+        }
+
+        tweenVolume = Tween.Custom(
+            volumeInterludio.weight,
+            pesoAlvo,
+            duracao,
+            valor =>
+            {
+                if (volumeInterludio != null)
+                    volumeInterludio.weight = valor;
+            },
+            Ease.InOutSine
+        );
     }
 
     private IEnumerator FadeRotina(float inicio, float fim, bool carregarCena, Action aoConcluir)
@@ -165,6 +238,17 @@ public class FadeManager : MonoBehaviour
     private void OnDestroy()
     {
         tweenDelayImagem.Stop();
+        tweenVolume.Stop();
         sequenciaPiscada.Stop();
+
+        if (chromaticAberration != null)
+        {
+            chromaticAberration.intensity.Override(0f);
+        }
+
+        if (volumeInterludio != null)
+        {
+            volumeInterludio.weight = 0f;
+        }
     }
 }

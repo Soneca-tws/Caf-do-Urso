@@ -1126,13 +1126,13 @@ MonoBehaviour:
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 1
-  m_VolumeTrigger: {fileID: 0}
+  m_VolumeTrigger: {fileID: 1620773056}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
-  m_Dithering: 0
+  m_Dithering: 1
   m_ClearDepth: 1
   m_AllowXRRendering: 1
   m_AllowHDROutput: 1
@@ -1826,6 +1826,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1620773056}
   - {fileID: 1291650576}
   - {fileID: 827672334}
   - {fileID: 463325736}
@@ -2459,6 +2460,8 @@ MonoBehaviour:
   duracaoTransicaoPiscada: 0.6
   tempoVisivel: 0.8
   tempoApagada: 0.5
+  volumeInterludio: {fileID: 1620773055}
+  intensidadeAberracao: 0.32
   nomeCenaNoite: "Caf\xE9 do Urso Project"
   fadeInAutomatico: 1
 --- !u!114 &1432023964
@@ -2500,6 +2503,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FimDeTurno
   dialogueRunner: {fileID: 1700102700}
   cameraTransition: {fileID: 1432023960}
+  cameraPrincipal: {fileID: 745925132}
   atrasoInicio: 1
   dialogoFimCafeteria: {fileID: 11400000, guid: 19104e3916071a642b5c61cb439e0a4e, type: 2}
   dialogoTelaPreta: {fileID: 11400000, guid: 5497053f55aabe64991e70b717bfbd5f, type: 2}
@@ -2507,6 +2511,11 @@ MonoBehaviour:
   clienteFinalObjeto: {fileID: 1319381084}
   atrasoDialogoClienteFinal: 0.65
   dialogoClienteFinal: {fileID: 11400000, guid: f404bedbe1ae7e543a7ecde002409dec, type: 2}
+  volumeClienteFinal: {fileID: 1620773055}
+  intensidadeMaximaAberracao: 1
+  duracaoSubidaAberracao: 6
+  fatorZoomFinal: 0.78
+  duracaoZoomCamera: 12
   telaObrigadoPorJogar: {fileID: 0}
   atrasoExibirObrigado: 0.5
   duracaoFadeObrigado: 0.8
@@ -2731,6 +2740,55 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b2af77e79d488474798f0f3478455075, type: 3}
+--- !u!1 &1620773054
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1620773056}
+  - component: {fileID: 1620773055}
+  m_Layer: 0
+  m_Name: Volume_ClienteFinal
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1620773055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1620773054}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.Volume
+  m_IsGlobal: 1
+  priority: 5
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: ee8f7d8637992b34bbfacfd4f6f48f2e, type: 2}
+--- !u!4 &1620773056
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1620773054}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 37.13629, y: -1564.4886, z: -1335.297}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1037468271}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1687665578
 PrefabInstance:
   m_ObjectHideFlags: 0
