@@ -11,6 +11,19 @@ public class PlayerCam : MonoBehaviour
     float xRotation;
     float yRotation;
 
+    private void Awake()
+    {
+        Vector3 rotacaoInicial = transform.eulerAngles;
+        yRotation = rotacaoInicial.y;
+        xRotation = rotacaoInicial.x > 180f ? rotacaoInicial.x - 360f : rotacaoInicial.x;
+        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
+
+        if (orientation != null)
+        {
+            orientation.rotation = Quaternion.Euler(0f, yRotation, 0f);
+        }
+    }
+
     private void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
@@ -32,6 +45,9 @@ public class PlayerCam : MonoBehaviour
         xRotation = Mathf.Clamp(xRotation, -90f, 90f);
 
         transform.rotation = Quaternion.Euler(xRotation, yRotation, 0);
-        orientation.rotation = Quaternion.Euler(0, yRotation, 0);
+        if (orientation != null)
+        {
+            orientation.rotation = Quaternion.Euler(0, yRotation, 0);
+        }
     }
 }

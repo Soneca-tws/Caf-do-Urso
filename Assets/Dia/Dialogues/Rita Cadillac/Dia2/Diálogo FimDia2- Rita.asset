@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
+  m_Name: "Di\xE1logo FimDia2- Rita"
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
+  sequenceID: 
+  lines:
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Que Bom que voc\xEA gostou rita, mas eu tenho uma pergunta para voc\xEA."
+    tags: []
+    estadoDoNPC: 3
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Geralmente as pessoas vem para c\xE1 quando est\xE3o com fome e quando
+      querem desabafar, aconteceu alguma coisa ?  "
+    tags: []
+    estadoDoNPC: 0
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "As coisas est\xE3o indo bem Juruna, estou montando uma banda nova e estou
+      bem animada. "
+    tags: []
+    estadoDoNPC: 1
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Sendo que \xE9 dif\xEDcil sabe, n\xE3o ficar olhando pra tr\xE1s conforme
+      a vida vai andando pra frente."
+    tags: []
+    estadoDoNPC: 4
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Eu sou uma pessoa bastante nost\xE1lgica, eu me lembro de tudo que eu
+      passei at\xE9 estar aqui.  "
+    tags: []
+    estadoDoNPC: 4
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "e \xE9 dif\xEDcil n\xE3o ficar desanimada sabendo que quanto mais tempo
+      passar, mais distante eu vou ficar de tantos momentos que eu sinto carinho. "
+    tags: []
+    estadoDoNPC: 4
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Por\xE9m, quanto mais distante voc\xEA ficar do seu passado, mais proximo
+      voc\xEA vai estar de novos momentos, novas pessoas, novas oportunidades."
+    tags: []
+    estadoDoNPC: 6
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "\xC9 para esse tipo de coisa que voc\xEA deveria viver sabe ? "
+    tags: []
+    estadoDoNPC: 1
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Viver pelo o que voc\xEA vai viver, n\xE3o pelo o que voc\xEA viveu."
+    tags: []
+    estadoDoNPC: 1
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Viver pelo futuro n\xE9, deveria fazer mais isso mesmo."
+    tags: []
+    estadoDoNPC: 3
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Fazer isso \xE9 algo bem nada natural sabe ?  eu tenho muito o que refletir
+      sabe."
+    tags: []
+    estadoDoNPC: 3
+  - author: Rita Cadillac.
+    ehOBarista: 0
+    ehNarracao: 0
+    text: Eu tenho tantos costumes nocivos a mim mesma...
+    tags: []
+    estadoDoNPC: 4
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: Vou pensar um pouco nisso Juruna, agora eu to  atrasada pro meu primeiro
+      ensaio com a banda nova.
+    tags: []
+    estadoDoNPC: 3
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: Obrigada pela conversa viu Juruna.
+    tags: []
+    estadoDoNPC: 3
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: Volte sempre Rita :)
+    tags: []
+    estadoDoNPC: 3
+  proximoDialogo: {fileID: 0}
+  receitaDesejada: []
+  dialogoSucesso: {fileID: 0}
+  dialogoErro: {fileID: 0}

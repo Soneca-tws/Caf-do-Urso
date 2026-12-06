@@ -164,6 +164,14 @@ public class TurnoDiaManager : MonoBehaviour
 
     private void EncerrarAtendimentoDoDia()
     {
+        // Se existir FimDeTurno na cena (Dia 2), executa o encerramento final do jogo
+        FimDeTurno fimDeTurno = FindAnyObjectByType<FimDeTurno>();
+        if (fimDeTurno != null)
+        {
+            fimDeTurno.IniciarFimDeTurno();
+            return;
+        }
+
         if (dialogoInterludioFinal != null && dialogueRunner != null)
         {
             if (cameraTransition != null)

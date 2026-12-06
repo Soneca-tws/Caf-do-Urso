@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
+  m_Name: InicioDia2 - Rita
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
+  sequenceID: 
+  lines:
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: Bom dia jurunaaaaa!
+    tags: []
+    estadoDoNPC: 3
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Bom dia Rita, que bom que voc\xEA t\xE1 de bom humor hoje."
+    tags: []
+    estadoDoNPC: 3
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Nada que uma boa noite de sono e muitos xingos e reclama\xE7\xF5es no
+      twitter."
+    tags: []
+    estadoDoNPC: 1
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Nada como xingar bem muito pra por os sentimentos pra fora, mas eai rita
+      o que voc\xEA vai querer hoje ? "
+    tags: []
+    estadoDoNPC: 3
+  - author: Rita Cadillac
+    ehOBarista: 0
+    ehNarracao: 0
+    text: 'Vou querer um copo de Leite com Achocolatado por favor! '
+    tags: []
+    estadoDoNPC: 1
+  proximoDialogo: {fileID: 0}
+  receitaDesejada:
+  - Achocolatado
+  - Leite
+  dialogoSucesso: {fileID: 11400000, guid: ce23b3050485ae642b3492ef36b4b52b, type: 2}
+  dialogoErro: {fileID: 11400000, guid: eb5eb6b4a5089d04c905ce50a32a9439, type: 2}

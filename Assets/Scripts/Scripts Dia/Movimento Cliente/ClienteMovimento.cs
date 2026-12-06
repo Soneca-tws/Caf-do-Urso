@@ -22,7 +22,7 @@ public class ClienteMovimento : MonoBehaviour
     private void Awake()
     {
         if (visualController == null)
-            visualController = GetComponentInChildren<NPCVisualController>();
+            visualController = GetComponentInChildren<NPCVisualController>(true);
 
         if (gatilhoDialogo == null)
             gatilhoDialogo = GetComponent<DialogueTrigger>();
@@ -49,6 +49,9 @@ public class ClienteMovimento : MonoBehaviour
         indoEmbora = false;
         jaPegouCafe = false;
 
+        if (visualController == null)
+            visualController = GetComponentInChildren<NPCVisualController>(true);
+
         if (pontoPorta != null)
             transform.position = pontoPorta.position;
 
@@ -74,6 +77,10 @@ public class ClienteMovimento : MonoBehaviour
             if (Vector3.Distance(transform.position, pontoBalcao.position) < 0.5f)
             {
                 chegouNoBalcao = true;
+
+                // Para o balanço de caminhada ao encostar no balcão (a 1ª fala do diálogo sobrescreve se tiver outra emoção)
+                if (visualController != null)
+                    visualController.MudarEstado(EstadoNPC.Falando);
 
                 // Libera a câmera para ir até a prateleira assim que o pedido terminar
                 CameraTransition camera = FindAnyObjectByType<CameraTransition>();

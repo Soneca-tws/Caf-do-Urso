@@ -46,6 +46,14 @@ public class MaosUIManager : MonoBehaviour
     [Tooltip("Ajusta automaticamente o tamanho do Image para a resolução original de cada frame.")]
     [SerializeField] private bool usarTamanhoNativoPorFrame = true;
 
+    [Header("Máscara da Intro (Turno da Noite)")]
+    [Tooltip("Arraste aqui o sprite 'Máscara de Urso Sombria nas Mãos'.")]
+    [SerializeField] private Sprite spriteMascaraIntro;
+    [Tooltip("Opcional: se deixado vazio, será criado automaticamente dentro de Maos_Container.")]
+    [SerializeField] private Image imagemMascaraIntro;
+    [Tooltip("Ajuste de escala base do sprite da máscara antes de vestir.")]
+    [SerializeField] private float escalaBaseMascara = 1f;
+
     [Header("Configuração Idle - Mão Direita")]
     [SerializeField] private Sprite frameIdle;
     [SerializeField] private Vector2 ancoraEPivoIdle = new Vector2(1f, 0f);
@@ -107,16 +115,18 @@ public class MaosUIManager : MonoBehaviour
     private float cronometroDireita = 0f;
 
     // Estado independente da Mão Esquerda (Oculta / Melee / Grab)
-    private EstadoMaosUI estadoEsquerda = EstadoMaosUI.Idle; // Idle aqui significa oculta
+    private EstadoMaosUI estadoEsquerda = EstadoMaosUI.Idle;
     private AnimacaoFramesUI animacaoAtivaEsquerda;
     private int frameEsquerda = 0;
     private float cronometroEsquerda = 0f;
     private bool segurandoUltimoFrameGrab = false;
 
     private bool estaAndando = false;
+    private bool armasOcultasPorCutscene = false;
 
     private RectTransform rectDireita;
     private RectTransform rectEsquerda;
+    private RectTransform rectMascara;
     private Vector2 posBaseContainer;
     private Vector3 rotBaseContainer;
 
@@ -169,13 +179,14 @@ public class MaosUIManager : MonoBehaviour
             imagemMaoDireita = GetComponentInChildren<Image>();
         }
 
-        // Se a imagem da mão esquerda ainda não foi criada na cena, clona a direita automaticamente
         if (imagemMaoEsquerda == null && imagemMaoDireita != null)
         {
             Image clone = Instantiate(imagemMaoDireita, containerBalanco != null ? containerBalanco : transform);
             clone.name = "Imagem_Mao_Esquerda";
             imagemMaoEsquerda = clone;
         }
+
+        GarantirImagemMascara();
 
         if (imagemMaoDireita != null)
         {
@@ -216,9 +227,97 @@ public class MaosUIManager : MonoBehaviour
         AtualizarAnimacaoMaoEsquerda();
     }
 
+    // =========================================================
+    // CONTROLE DA MÁSCARA DA INTRO (TURNO DA NOITE)
+    // =========================================================
+
+    private void GarantirImagemMascara()
+    {
+        if (imagemMascaraIntro == null)
+        {
+            Transform pai = containerBalanco != null ? containerBalanco : transform;
+            GameObject objMascara = new GameObject("Imagem_Mascara_Intro", typeof(RectTransform), typeof(Image));
+            objMascara.transform.SetParent(pai, false);
+            imagemMascaraIntro = objMascara.GetComponent<Image>();
+        }
+
+        imagemMascaraIntro.raycastTarget = false;
+        imagemMascaraIntro.preserveAspect = true;
+        rectMascara = imagemMascaraIntro.rectTransform;
+
+        // Ancorado na base central da tela para as mangas não desencostarem ao subir
+        rectMascara.anchorMin = new Vector2(0.5f, 0f);
+        rectMascara.anchorMax = new Vector2(0.5f, 0f);
+        rectMascara.pivot = new Vector2(0.5f, 0f);
+
+        imagemMascaraIntro.enabled = false;
+    }
+
+    public void PrepararMascaraIntro(float posYInicial)
+    {
+        DefinirArmasVisiveis(false);
+        GarantirImagemMascara();
+
+        if (spriteMascaraIntro == null)
+        {
+            Debug.LogWarning("[MaosUIManager] 'Sprite Mascara Intro' não foi atribuído no Inspector!");
+            return;
+        }
+
+        imagemMascaraIntro.sprite = spriteMascaraIntro;
+        imagemMascaraIntro.SetNativeSize();
+        imagemMascaraIntro.enabled = true;
+
+        rectMascara.anchoredPosition = new Vector2(0f, posYInicial);
+        rectMascara.localScale = Vector3.one * Mathf.Max(0.01f, escalaBaseMascara);
+        rectMascara.localEulerAngles = Vector3.zero;
+    }
+
+    public Tween ErguerMascaraIntro(float posYAlvo, float duracao)
+    {
+        if (rectMascara == null) return default;
+        return Tween.UIAnchoredPositionY(rectMascara, posYAlvo, duracao, Ease.OutCubic);
+    }
+
+    public Tween VestirMascaraIntro(float posYAlvo, float multiplicadorEscalaFinal, float duracao)
+    {
+        if (rectMascara == null) return default;
+
+        Vector3 escalaAlvo = Vector3.one * (Mathf.Max(0.01f, escalaBaseMascara) * multiplicadorEscalaFinal);
+        Tween.Scale(rectMascara, escalaAlvo, duracao, Ease.InBack);
+        return Tween.UIAnchoredPositionY(rectMascara, posYAlvo, duracao, Ease.InBack);
+    }
+
+    public void OcultarMascaraIntro()
+    {
+        if (imagemMascaraIntro != null)
+        {
+            imagemMascaraIntro.enabled = false;
+        }
+    }
+
+    public void DefinirArmasVisiveis(bool visivel)
+    {
+        armasOcultasPorCutscene = !visivel;
+
+        if (!visivel)
+        {
+            atirandoDireita = false;
+            ResetarTransformDireita();
+            if (imagemMaoDireita != null) imagemMaoDireita.enabled = false;
+            OcultarMaoEsquerda();
+        }
+        else
+        {
+            VoltarParaIdle();
+        }
+    }
+
+    // =========================================================
+
     private void AtualizarAnimacaoMaoDireita()
     {
-        if (!atirandoDireita || animacaoTiro == null || animacaoTiro.frames.Count == 0)
+        if (armasOcultasPorCutscene || !atirandoDireita || animacaoTiro == null || animacaoTiro.frames.Count == 0)
             return;
 
         cronometroDireita += Time.deltaTime;
@@ -242,7 +341,7 @@ public class MaosUIManager : MonoBehaviour
 
     private void AtualizarAnimacaoMaoEsquerda()
     {
-        if (estadoEsquerda == EstadoMaosUI.Idle || animacaoAtivaEsquerda == null || animacaoAtivaEsquerda.frames.Count == 0)
+        if (armasOcultasPorCutscene || estadoEsquerda == EstadoMaosUI.Idle || animacaoAtivaEsquerda == null || animacaoAtivaEsquerda.frames.Count == 0)
             return;
 
         if (estadoEsquerda == EstadoMaosUI.Grab && segurandoUltimoFrameGrab && frameEsquerda >= animacaoAtivaEsquerda.frames.Count - 1)
@@ -282,6 +381,8 @@ public class MaosUIManager : MonoBehaviour
 
     public void TocarTiro()
     {
+        if (armasOcultasPorCutscene) return;
+
         if (animacaoTiro == null || animacaoTiro.frames == null || animacaoTiro.frames.Count == 0 || animacaoTiro.frames[0] == null)
         {
             Debug.LogWarning("[MaosUIManager] 'Animacao Tiro' está sem frames atribuídos no Inspector!");
@@ -307,6 +408,8 @@ public class MaosUIManager : MonoBehaviour
 
     public void TocarGrab(bool segurarNoFinal = false)
     {
+        if (armasOcultasPorCutscene) return;
+
         segurandoUltimoFrameGrab = segurarNoFinal;
         IniciarAnimacaoMaoEsquerda(EstadoMaosUI.Grab, animacaoGrab, "Animacao Grab");
 
@@ -328,6 +431,8 @@ public class MaosUIManager : MonoBehaviour
 
     public void TocarMelee()
     {
+        if (armasOcultasPorCutscene) return;
+
         segurandoUltimoFrameGrab = false;
         IniciarAnimacaoMaoEsquerda(EstadoMaosUI.Melee, animacaoMelee, "Animacao Melee");
 
@@ -352,7 +457,7 @@ public class MaosUIManager : MonoBehaviour
         frameDireita = 0;
         cronometroDireita = 0f;
 
-        if (imagemMaoDireita != null) imagemMaoDireita.enabled = true;
+        if (imagemMaoDireita != null) imagemMaoDireita.enabled = !armasOcultasPorCutscene;
         AplicarAlinhamentoDireita(ancoraEPivoIdle, offsetPosicaoIdle, escalaIdle);
         AplicarSprite(imagemMaoDireita, frameIdle);
         ResetarTransformDireita();
@@ -387,7 +492,7 @@ public class MaosUIManager : MonoBehaviour
         frameEsquerda = 0;
         cronometroEsquerda = 0f;
 
-        if (imagemMaoEsquerda != null) imagemMaoEsquerda.enabled = true;
+        if (imagemMaoEsquerda != null) imagemMaoEsquerda.enabled = !armasOcultasPorCutscene;
         AplicarAlinhamentoEsquerda(dadosAnimacao.ancoraEPivo, dadosAnimacao.offsetPosicao, dadosAnimacao.escala);
         AplicarSprite(imagemMaoEsquerda, dadosAnimacao.frames[0]);
     }

@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
+  m_Name: Inicio Dia2 - MCJ
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
+  sequenceID: 
+  lines:
+  - author: Malandro Chamado Jorge
+    ehOBarista: 0
+    ehNarracao: 0
+    text: 'Eai Moraaaal. '
+    tags: []
+    estadoDoNPC: 1
+  - author: Malandro Chamado Jorge
+    ehOBarista: 0
+    ehNarracao: 0
+    text: 'Tava aqui perto andando no sapatinho e decidi passar pra dar um oizinho
+      pro meu barista favorito.  '
+    tags: []
+    estadoDoNPC: 3
+  - author: Malandro Chamado Jorge
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Eai Juruna Como voc\xEA t\xE1 ? "
+    tags: []
+    estadoDoNPC: 7
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "To de boa hoje Malandro Chamado Jorge, estou s\xF3 com um pouco de dor
+      de cabe\xE7a.\r\n "
+    tags: []
+    estadoDoNPC: 0
+  - author: Malandro Chamado Jorge
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Sabe o que \xE9 isso ? FALTA DE DORMIR DIREITO CERTEZA QUE \xC9 ISSO."
+    tags: []
+    estadoDoNPC: 7
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Rapaz voc\xEA acha ? porque eu to achando que eu to dormindo at\xE9 demais
+      n\xE3o sei explicar "
+    tags: []
+    estadoDoNPC: 0
+  - author: Malandro Chamado Jorge
+    ehOBarista: 0
+    ehNarracao: 0
+    text: 'To te falando moral, confia. '
+    tags: []
+    estadoDoNPC: 1
+  - author: Malandro Chamado Jorge
+    ehOBarista: 0
+    ehNarracao: 0
+    text: "Agora me v\xEA um caf\xE9zinho com leite e a\xE7\xFAcar vai bora."
+    tags: []
+    estadoDoNPC: 7
+  proximoDialogo: {fileID: 0}
+  receitaDesejada:
+  - "Caf\xE9"
+  - "A\xE7\xFAcar"
+  - Leite
+  dialogoSucesso: {fileID: 11400000, guid: 9737b4f3c1379ca4ebae1edd873903af, type: 2}
+  dialogoErro: {fileID: 11400000, guid: 3eefa1f6101a4474d8f3f644df862435, type: 2}

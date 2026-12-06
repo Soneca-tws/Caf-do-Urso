@@ -6,8 +6,11 @@ public class MachineSabotage : MonoBehaviour
     public float maxHealth = 100f;
     [SerializeField] private float currentHealth;
 
-    [Header("Interface")]
-    public GameObject telaDeVitoria; // NOVO: Arraste o seu PainelVitoria para cá na Unity
+    [Header("Transição / Interlúdio Final")]
+    [Tooltip("Busca automaticamente na cena se deixado vazio.")]
+    [SerializeField] private InterludioFinalNoite interludioFinal;
+    [Tooltip("Usado apenas como fallback se não houver InterludioFinalNoite na cena.")]
+    public GameObject telaDeVitoria;
 
     [Header("Debug State")]
     public string currentState;
@@ -27,6 +30,14 @@ public class MachineSabotage : MonoBehaviour
     }
 
     public MachineState state;
+
+    private void Awake()
+    {
+        if (interludioFinal == null)
+        {
+            interludioFinal = FindAnyObjectByType<InterludioFinalNoite>();
+        }
+    }
 
     private void Start()
     {
@@ -85,17 +96,25 @@ public class MachineSabotage : MonoBehaviour
 
         Debug.Log("A máquina foi completamente sabotada!");
 
-        // --- NOVO: Ativa a tela verde de Vitória ---
+        if (interludioFinal == null)
+        {
+            interludioFinal = FindAnyObjectByType<InterludioFinalNoite>();
+        }
+
+        if (interludioFinal != null)
+        {
+            Time.timeScale = 1f;
+            interludioFinal.IniciarInterludioFinal();
+            return;
+        }
+
+        // Fallback caso não exista InterludioFinalNoite na cena
         if (telaDeVitoria != null)
         {
             telaDeVitoria.SetActive(true);
-            
-            // Destrava o mouse para clicar em possíveis botões
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            
-            // Pausa o jogo
-            Time.timeScale = 0f; 
+            Time.timeScale = 0f;
         }
     }
 }

@@ -68,6 +68,8 @@ public class NPCVisualController : MonoBehaviour
     private float cronometroAnimacao = 0f;
     private bool animacaoPausada = false;
     private bool executandoImpactoEmocao = false;
+    private bool inicializado = false;
+    private bool estadoJaDefinido = false;
 
     private Transform alvoVisual;
     private Vector3 posicaoBaseVisual;
@@ -85,9 +87,16 @@ public class NPCVisualController : MonoBehaviour
 
     private void Awake()
     {
+        InicializarVisual();
+    }
+
+    private void InicializarVisual()
+    {
+        if (inicializado) return;
+
         if (spriteRenderer == null)
         {
-            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>(true);
         }
 
         if (spriteRenderer != null)
@@ -96,12 +105,16 @@ public class NPCVisualController : MonoBehaviour
             posicaoBaseVisual = alvoVisual.localPosition;
             escalaBaseVisual = alvoVisual.localScale;
             rotacaoBaseVisual = alvoVisual.localEulerAngles;
+            inicializado = true;
         }
     }
 
     private void Start()
     {
-        MudarEstado(estadoInicial);
+        if (!estadoJaDefinido)
+        {
+            MudarEstado(estadoInicial);
+        }
     }
 
     private void Update()
@@ -133,6 +146,9 @@ public class NPCVisualController : MonoBehaviour
     {
         if (novoEstado == EstadoNPC.ManterAtual) return;
 
+        InicializarVisual();
+        estadoJaDefinido = true;
+
         if (estadoAtual == novoEstado && spritesAtuais != null && spritesAtuais.Count > 0)
         {
             animacaoPausada = false;
@@ -156,6 +172,11 @@ public class NPCVisualController : MonoBehaviour
         {
             AplicarTweenDoEstado(EstadoNPC.Andando);
             return;
+        }
+
+        if (novoEstado == EstadoNPC.Andando)
+        {
+            Debug.LogWarning($"[NPCVisualController | {gameObject.name}] O estado 'Andando' não tem sprites configurados na Biblioteca De Estados!");
         }
 
         if (novoEstado != EstadoNPC.Falando && TentarAplicarEstado(EstadoNPC.Falando))
