@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &7051605554477874230
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 808743077207932016, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: dac795c7996b27b42a593b9842ca15ca, type: 3}
+    - target: {fileID: 808743077207932016, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_SpriteSortPoint
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5861403423401475717, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: gatilhoDialogo
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: fpsAnimacao
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: estadoInicial
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[7].estado
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[8].estado
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[1].sprites.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[7].sprites.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: bibliotecaDeEstados.Array.data[8].sprites.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[0].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: dac795c7996b27b42a593b9842ca15ca, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[1].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 20bb37e6f2504f24e83b264590ef94c5, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[1].sprites.Array.data[1]'
+      value: 
+      objectReference: {fileID: 21300000, guid: a98bb25cb19b03d4db236b69685f32b8, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[2].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: dec9c65d0f2b30e47a6449290458189e, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[3].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 86357e1276356cd459597edf40fd12cf, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[4].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 85c0aa86c8f008a4fba71d14e5b91e63, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[5].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: de4ec3fd887b23c43b79a1093fa76e15, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[6].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: dec9c65d0f2b30e47a6449290458189e, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[7].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 3862709fcf09d1941b1bcee678fee866, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[8].sprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 21ba0eb96e243bf45b157fbbc604d6b4, type: 3}
+    - target: {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: 'bibliotecaDeEstados.Array.data[8].sprites.Array.data[1]'
+      value: 
+      objectReference: {fileID: 21300000, guid: 96b318226d8eaa14796d3415ee4ad674, type: 3}
+    - target: {fileID: 7176943706907242896, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_Name
+      value: La Ursa
+      objectReference: {fileID: 0}
+    - target: {fileID: 7176943706907242896, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -21.67
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.516
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -7.69
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7196157558787465766, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9127506157183439928, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.58
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 5861403423401475717, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+    - {fileID: 6270497841504854064, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7176943706907242896, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6739731013529268693}
+  m_SourcePrefab: {fileID: 100100000, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+--- !u!1 &163807040655674790 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7176943706907242896, guid: f1eec2773d4ee4d4b848d66dc18e1721, type: 3}
+  m_PrefabInstance: {fileID: 7051605554477874230}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6739731013529268693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 163807040655674790}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47f72c89e2579c1428bbe513f364004e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueTrigger
+  dialogos: []

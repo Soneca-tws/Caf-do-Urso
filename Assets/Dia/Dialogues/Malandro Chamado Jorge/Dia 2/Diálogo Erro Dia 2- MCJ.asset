@@ -44,7 +44,7 @@ MonoBehaviour:
     text: "FUI, VAI SE ***** OT\xC1RIO."
     tags: []
     estadoDoNPC: 5
-  proximoDialogo: {fileID: 11400000, guid: 3b4b92cdd42ad954b9181f8044c17fc4, type: 2}
+  proximoDialogo: {fileID: 0}
   receitaDesejada: []
   dialogoSucesso: {fileID: 0}
   dialogoErro: {fileID: 0}

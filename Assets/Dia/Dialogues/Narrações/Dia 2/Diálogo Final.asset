@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
+  m_Name: "Di\xE1logo Final"
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
+  sequenceID: 
+  lines:
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Eu n\xE3o consigo tirar aquele sonho da cabe\xE7a ... sei l\xE1 ele s\xF3
+      era t\xE3o real."
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Eu estou t\xE3o acabado assim quanto o malandro chamado jorge disse ? "
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Eu acho que eu preciso come\xE7ar a fazer terapia. "
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "E meudeus que sono \xE9 esse que eu to sentindo ??????? "
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Eu me sinto t\xE3o estranho nesses ultimos dias... "
+    tags: []
+    estadoDoNPC: 0
+  proximoDialogo: {fileID: 0}
+  receitaDesejada: []
+  dialogoSucesso: {fileID: 0}
+  dialogoErro: {fileID: 0}

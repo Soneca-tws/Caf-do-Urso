@@ -42,7 +42,7 @@ MonoBehaviour:
     estadoDoNPC: 0
   - author: Malandro Chamado Jorge
     ehOBarista: 0
-    ehNarracao: 1
+    ehNarracao: 0
     text: "Sabe o que \xE9 isso ? FALTA DE DORMIR DIREITO CERTEZA QUE \xC9 ISSO."
     tags: []
     estadoDoNPC: 7

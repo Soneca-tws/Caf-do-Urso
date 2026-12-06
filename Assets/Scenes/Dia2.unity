@@ -365,7 +365,7 @@ PrefabInstance:
     - target: {fileID: 1548267588557028344, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: gatilhoDialogo
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 606579627}
     - target: {fileID: 2860575445848765677, guid: 22f1cc27c48ea804f840286a799bb7a0, type: 3}
       propertyPath: m_Name
       value: Malandro Chamado Jorge
@@ -1855,11 +1855,16 @@ MonoBehaviour:
   manterAbertoAoFinal: 1
   italicoNaNarracao: 1
   corAutorBarista: {r: 1, g: 0.8509804, b: 0.4, a: 1}
+  corAutorLaUrsa: {r: 1, g: 0.26666668, b: 0.26666668, a: 1}
+  corTextoLaUrsa: {r: 0.5294118, g: 0.05490196, b: 0.05490196, a: 1}
   corAutorPadrao: {r: 1, g: 1, b: 1, a: 1}
   caracteresPorSegundo: 45
   duracaoAbrirPainel: 0.28
   duracaoFecharPainel: 0.2
   forcaPulsoFala: 0.025
+  forcaTremorTextoLaUrsa: {x: 2.2, y: 2.2, z: 0}
+  duracaoTremorLaUrsa: 0.75
+  frequenciaTremorLaUrsa: 26
 --- !u!1001 &1099774071
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2303,6 +2308,36 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1291650575}
   m_CullTransparentMesh: 1
+--- !u!1 &1319381084 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 163807040655674790, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+  m_PrefabInstance: {fileID: 1610963440725834402}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1319381089 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+  m_PrefabInstance: {fileID: 1610963440725834402}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1319381090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1319381084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 661950741be14b343a953f0144be5606, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LaUrsaVisual
+  alvoVisual: {fileID: 1319381089}
+  intervaloMinimo: 1.6
+  intervaloMaximo: 4.2
+  chanceEspasmoDuplo: 0.35
+  forcaTremorPosicao: {x: 0.045, y: 0.015, z: 0}
+  inclinacaoTremorZ: 2.5
+  duracaoTremor: 0.26
+  frequenciaTremor: 26
 --- !u!1 &1392247676
 GameObject:
   m_ObjectHideFlags: 0
@@ -2347,6 +2382,7 @@ GameObject:
   - component: {fileID: 1432023962}
   - component: {fileID: 1432023963}
   - component: {fileID: 1432023964}
+  - component: {fileID: 1432023965}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -2450,6 +2486,33 @@ MonoBehaviour:
   - {fileID: 332472651}
   indiceEncontroAtual: 0
   intervaloEntreClientes: 1.6
+--- !u!114 &1432023965
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1432023959}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aae5423d804bedb47b8b78ec6d8a31ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FimDeTurno
+  dialogueRunner: {fileID: 1700102700}
+  cameraTransition: {fileID: 1432023960}
+  atrasoInicio: 1
+  dialogoFimCafeteria: {fileID: 11400000, guid: 19104e3916071a642b5c61cb439e0a4e, type: 2}
+  dialogoTelaPreta: {fileID: 11400000, guid: 5497053f55aabe64991e70b717bfbd5f, type: 2}
+  piscarImagemNaTelaPreta: 1
+  clienteFinalObjeto: {fileID: 1319381084}
+  atrasoDialogoClienteFinal: 0.65
+  dialogoClienteFinal: {fileID: 11400000, guid: f404bedbe1ae7e543a7ecde002409dec, type: 2}
+  telaObrigadoPorJogar: {fileID: 0}
+  atrasoExibirObrigado: 0.5
+  duracaoFadeObrigado: 0.8
+  nomeCenaMenu: Menu
+  musicaCafeteria: {fileID: 0}
+  somAparicaoClienteFinal: {fileID: 0}
 --- !u!1001 &1518924308
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3172,6 +3235,66 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3cbc0bf401b45ee40a20d38bef5cccec, type: 3}
+--- !u!1001 &1610963440725834402
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -21.89
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.516
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -7.69
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 144597634061426192, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 163807040655674790, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      propertyPath: m_Name
+      value: La Ursa
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 163807040655674790, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1319381090}
+  m_SourcePrefab: {fileID: 100100000, guid: 6ac715fd4f2ef004798c00de54c2b0d8, type: 3}
 --- !u!1001 &4700827721533651232
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3660,4 +3783,5 @@ SceneRoots:
   - {fileID: 1037468271}
   - {fileID: 1392247677}
   - {fileID: 73999880}
+  - {fileID: 1610963440725834402}
   - {fileID: 1518924308}

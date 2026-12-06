@@ -34,13 +34,13 @@ MonoBehaviour:
     tags: []
     estadoDoNPC: 6
   - author: Malandro Chamado Jorge
-    ehOBarista: 1
+    ehOBarista: 0
     ehNarracao: 0
     text: "Cara voc\xEA t\xE1 ACABADOOOOO."
     tags: []
     estadoDoNPC: 3
   - author: Malandro Chamado Jorge
-    ehOBarista: 1
+    ehOBarista: 0
     ehNarracao: 0
     text: "Enfim, vou te deixar quieto pra voc\xEA descansar beleza ? FUIIII"
     tags: []
