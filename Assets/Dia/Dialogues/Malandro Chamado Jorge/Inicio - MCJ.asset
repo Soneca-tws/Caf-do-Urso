@@ -44,14 +44,14 @@ MonoBehaviour:
     ehNarracao: 1
     text: "Ele DESTESTA quando as pessoas abreviam seu nome para algo como Jorge,
       ou malandro ou qualquer coisa do tipo, ele s\xF3 aceita ser chamado pelo nome
-      inteiro *O Malandro Chamado Jorge*.\r\n "
+      inteiro O MALANDRO CHAMADO JORGE.\r\n "
     tags: []
     estadoDoNPC: 0
   - author: Juruna, O barista
     ehOBarista: 1
     ehNarracao: 0
     text: 'Foi mal mano, sei nem como eu cheguei aqui ou peguei no sono parando pra
-      pensar.. '
+      pensar... '
     tags: []
     estadoDoNPC: 0
   - author: Malandro Chamado Jorge

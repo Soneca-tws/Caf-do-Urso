@@ -1854,10 +1854,17 @@ MonoBehaviour:
   dialogueText: {fileID: 1017777098}
   manterAbertoAoFinal: 1
   italicoNaNarracao: 1
+  corAutorBarista: {r: 1, g: 0.8509804, b: 0.4, a: 1}
+  corAutorLaUrsa: {r: 1, g: 0.26666668, b: 0.26666668, a: 1}
+  corTextoLaUrsa: {r: 0.5294118, g: 0.05490196, b: 0.05490196, a: 1}
+  corAutorPadrao: {r: 1, g: 1, b: 1, a: 1}
   caracteresPorSegundo: 45
   duracaoAbrirPainel: 0.28
   duracaoFecharPainel: 0.2
   forcaPulsoFala: 0.025
+  forcaTremorTextoLaUrsa: {x: 4, y: 4, z: 0}
+  duracaoTremorLaUrsa: 0.75
+  frequenciaTremorLaUrsa: 28
 --- !u!1001 &1099774071
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2102,7 +2109,7 @@ Transform:
   m_GameObject: {fileID: 1227192684}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.72223055, z: -0, w: 0.6916525}
-  m_LocalPosition: {x: -20.87, y: 2.1609998, z: -12.23}
+  m_LocalPosition: {x: -20.87, y: 2.1609998, z: -12.12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

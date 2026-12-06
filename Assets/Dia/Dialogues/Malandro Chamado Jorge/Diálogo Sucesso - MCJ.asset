@@ -62,14 +62,14 @@ MonoBehaviour:
   - author: Malandro Chamado Jorge
     ehOBarista: 0
     ehNarracao: 0
-    text: "Verdade n\xE9, ainda bem que o tempo passa"
+    text: "Verdade n\xE9, ainda bem que o tempo passa."
     tags: []
     estadoDoNPC: 1
   - author: Malandro Chamado Jorge
     ehOBarista: 0
     ehNarracao: 0
     text: "E pensar que n\xF3s at\xE9 uns anos atr\xE1s tava raspando gesso pra usar
-      de mistura no almo\xE7o"
+      de mistura no almo\xE7o."
     tags: []
     estadoDoNPC: 1
   proximoDialogo: {fileID: 11400000, guid: 3b4b92cdd42ad954b9181f8044c17fc4, type: 2}

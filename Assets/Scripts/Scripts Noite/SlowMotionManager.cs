@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using PrimeTween;
 
 public class SlowMotionManager : MonoBehaviour
 {
@@ -9,15 +11,28 @@ public class SlowMotionManager : MonoBehaviour
     
     [Tooltip("Duração do poder em segundos (tempo real).")]
     public float duration = 3f; 
+
+    [Header("Pós-Processamento (URP)")]
+    [Tooltip("Global Volume exclusivo dos efeitos de câmera lenta (deve iniciar com Weight 0).")]
+    public Volume volumeSlowMo;
+
+    [Tooltip("Tempo em segundos (tempo real) para o efeito visual aparecer e sumir.")]
+    public float duracaoTransicaoVisual = 0.15f;
     
     private bool isSlowMo = false;
     private float timer;
     private float defaultFixedDeltaTime;
+    private Tween tweenVolume;
 
-    private void Start()
+    private void Awake()
     {
         // Salva o valor original da física da Unity (geralmente 0.02)
         defaultFixedDeltaTime = Time.fixedDeltaTime;
+
+        if (volumeSlowMo != null)
+        {
+            volumeSlowMo.weight = 0f;
+        }
     }
 
     private void Update()
@@ -51,6 +66,8 @@ public class SlowMotionManager : MonoBehaviour
         
         // Ajusta a atualização da física para o jogo não ficar "gaguejando" (travando) no slow motion
         Time.fixedDeltaTime = defaultFixedDeltaTime * Time.timeScale;
+
+        AnimarVolume(1f);
         
         Debug.Log("Câmera Lenta ATIVADA!");
     }
@@ -61,8 +78,55 @@ public class SlowMotionManager : MonoBehaviour
         
         // Volta o tempo ao normal
         Time.timeScale = 1f;
-        Time.fixedDeltaTime = defaultFixedDeltaTime;
+        if (defaultFixedDeltaTime > 0f)
+        {
+            Time.fixedDeltaTime = defaultFixedDeltaTime;
+        }
+
+        AnimarVolume(0f);
         
         Debug.Log("Tempo NORMAL!");
+    }
+
+    private void AnimarVolume(float pesoAlvo)
+    {
+        if (volumeSlowMo == null) return;
+
+        if (tweenVolume.isAlive) tweenVolume.Stop();
+
+        tweenVolume = Tween.Custom(
+            volumeSlowMo.weight,
+            pesoAlvo,
+            duracaoTransicaoVisual,
+            valor =>
+            {
+                if (volumeSlowMo != null)
+                {
+                    volumeSlowMo.weight = valor;
+                }
+            },
+            Ease.OutQuad,
+            useUnscaledTime: true
+        );
+    }
+
+    private void OnDisable()
+    {
+        if (tweenVolume.isAlive) tweenVolume.Stop();
+
+        if (volumeSlowMo != null)
+        {
+            volumeSlowMo.weight = 0f;
+        }
+
+        if (isSlowMo)
+        {
+            isSlowMo = false;
+            Time.timeScale = 1f;
+            if (defaultFixedDeltaTime > 0f)
+            {
+                Time.fixedDeltaTime = defaultFixedDeltaTime;
+            }
+        }
     }
 }
