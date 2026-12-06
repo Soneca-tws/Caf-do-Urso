@@ -14,6 +14,8 @@ public class DialogueView : MonoBehaviour
     [Header("Configurações Gerais")]
     public bool manterAbertoAoFinal = true;
     public bool italicoNaNarracao = true;
+    [SerializeField] private Color corAutorBarista = new Color32(255, 217, 102, 255);
+    [SerializeField] private Color corAutorPadrao = Color.white;
 
     [Header("Animações PrimeTween")]
     [Tooltip("Velocidade da máquina de escrever em caracteres por segundo.")]
@@ -187,7 +189,7 @@ public class DialogueView : MonoBehaviour
             if (mostrarAutor)
             {
                 authorText.text = line.author;
-                authorText.color = line.ehOBarista ? Color.cyan : Color.white;
+                authorText.color = line.ehOBarista ? corAutorBarista : corAutorPadrao;
 
                 if (line.author != ultimoAutorExibido)
                 {

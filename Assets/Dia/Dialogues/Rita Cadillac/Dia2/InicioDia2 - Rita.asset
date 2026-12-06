@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
-  m_Name: Inicio - Rita
+  m_Name: InicioDia2 - Rita
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
   sequenceID: 
   lines:
@@ -50,5 +50,5 @@ MonoBehaviour:
   receitaDesejada:
   - Achocolatado
   - Leite
-  dialogoSucesso: {fileID: 11400000, guid: 848e34025b341474585ea1a03bca9b5a, type: 2}
-  dialogoErro: {fileID: 11400000, guid: 7c7488acbf6fc9d4789eae52973d26d2, type: 2}
+  dialogoSucesso: {fileID: 11400000, guid: ce23b3050485ae642b3492ef36b4b52b, type: 2}
+  dialogoErro: {fileID: 11400000, guid: eb5eb6b4a5089d04c905ce50a32a9439, type: 2}

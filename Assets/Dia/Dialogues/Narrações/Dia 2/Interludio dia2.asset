@@ -29,7 +29,19 @@ MonoBehaviour:
   - author: Juruna, O barista
     ehOBarista: 1
     ehNarracao: 0
-    text: Esses sonhos aiai
+    text: "Eu realmente me senti que eu tava l\xE1 ... s\xF3 foi t\xE3o estranho..."
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "Mas foi s\xF3 um sonho esquisito, s\xF3 isso."
+    tags: []
+    estadoDoNPC: 0
+  - author: Juruna, O barista
+    ehOBarista: 1
+    ehNarracao: 0
+    text: "S\xF3 mais um sonho esquisito."
     tags: []
     estadoDoNPC: 0
   proximoDialogo: {fileID: 0}

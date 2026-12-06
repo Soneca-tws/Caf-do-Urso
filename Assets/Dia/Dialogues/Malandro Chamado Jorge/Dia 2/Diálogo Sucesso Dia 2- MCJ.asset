@@ -10,23 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 02d6315f0b7fc4d49b45a8ac6bc01ac5, type: 3}
-  m_Name: "Di\xE1logo Fracasso - Rita"
+  m_Name: "Di\xE1logo Sucesso Dia 2- MCJ"
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSequence
   sequenceID: 
   lines:
-  - author: Rita Cadillac
+  - author: Malandro Chamado Jorge
     ehOBarista: 0
     ehNarracao: 0
-    text: "JURUNA TU T\xC1 ZOANDO COM A MINHA CARA ?????????????????????????"
+    text: ...
     tags: []
-    estadoDoNPC: 5
-  - author: Rita Cadillac
+    estadoDoNPC: 6
+  - author: Malandro Chamado Jorge
     ehOBarista: 0
     ehNarracao: 0
-    text: VAI SE ****** JURUNA ?????????????????????????
+    text: "IRM\xC3O TU \xC9 MORAL DEMAIS JURUNA!"
     tags: []
-    estadoDoNPC: 5
-  proximoDialogo: {fileID: 0}
+    estadoDoNPC: 3
+  - author: Malandro Chamado Jorge
+    ehOBarista: 0
+    ehNarracao: 0
+    text: CARAMBA VALEU MUITO O INVESTIMENTO NESSA CAFETERIA.
+    tags: []
+    estadoDoNPC: 7
+  proximoDialogo: {fileID: 11400000, guid: 8345a924b70b81a49bb62ecfab4f6910, type: 2}
   receitaDesejada: []
   dialogoSucesso: {fileID: 0}
   dialogoErro: {fileID: 0}
