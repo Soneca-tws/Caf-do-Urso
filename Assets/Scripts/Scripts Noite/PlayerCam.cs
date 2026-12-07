@@ -32,7 +32,7 @@ public class PlayerCam : MonoBehaviour
 
     private void Update()
     {
-        if (Mouse.current == null) return;
+        if (PauseManager.EstaPausado || Mouse.current == null) return;
 
         Vector2 mouseDelta = Mouse.current.delta.ReadValue();
 
@@ -49,5 +49,11 @@ public class PlayerCam : MonoBehaviour
         {
             orientation.rotation = Quaternion.Euler(0, yRotation, 0);
         }
+    }
+
+    private void OnDisable()
+    {
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
     }
 }
