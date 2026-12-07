@@ -9,12 +9,14 @@ public class PauseManager : MonoBehaviour
     public static bool EstaPausado { get; private set; }
 
     [Header("Configuração de Cenas")]
-    [Tooltip("Nome exato da cena de Menu (onde a pausa não deve abrir).")]
+    [Tooltip("Nome exato da cena de Menu (onde a pausa e o botão HUD não devem abrir).")]
     [SerializeField] private string nomeCenaMenu = "Menu";
     [Tooltip("Nome exato da cena de tiro (onde o cursor fica travado durante o jogo).")]
     [SerializeField] private string nomeCenaShooter = "CenaShooter";
 
-    [Header("Painéis de UI")]
+    [Header("Painéis e Botão HUD")]
+    [Tooltip("Botão 'Esc' visível no canto da tela durante a gameplay.")]
+    [SerializeField] private GameObject botaoPausaHUD;
     [Tooltip("Objeto pai que contém o fundo escuro e todos os painéis da pausa.")]
     [SerializeField] private GameObject containerPausa;
     [Tooltip("Painel principal com os botões Continuar, Opções e Voltar ao Menu.")]
@@ -30,6 +32,8 @@ public class PauseManager : MonoBehaviour
     [Header("Opcional")]
     [Tooltip("Bloqueia abrir a pausa enquanto o FimDeTurno estiver rodando.")]
     [SerializeField] private bool bloquearDuranteFimDeTurno = true;
+    [Tooltip("Se marcado, esconde o botão visual de Esc na fase de tiro (onde o cursor fica travado).")]
+    [SerializeField] private bool ocultarBotaoHUDNoShooter = false;
 
     private float timeScaleAnterior = 1f;
     private CursorLockMode cursorLockAnterior = CursorLockMode.None;
@@ -56,6 +60,7 @@ public class PauseManager : MonoBehaviour
             containerPausa.SetActive(false);
         }
 
+        AtualizarVisibilidadeBotaoHUD(SceneManager.GetActiveScene().name);
         ConfigurarListenersSliders();
     }
 
@@ -73,17 +78,14 @@ public class PauseManager : MonoBehaviour
     {
         if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
 
-        // Não abre pausa dentro da cena do Menu principal
         if (SceneManager.GetActiveScene().name == nomeCenaMenu) return;
 
         if (!EstaPausado)
         {
-            if (bloquearDuranteFimDeTurno && FimDeTurnoEstaAtivo()) return;
             PausarJogo();
         }
         else
         {
-            // Se estiver na aba de Opções, ESC volta para o painel principal da pausa
             if (painelOpcoes != null && painelOpcoes.activeSelf)
             {
                 FecharOpcoes();
@@ -100,7 +102,6 @@ public class PauseManager : MonoBehaviour
         FimDeTurno fimDeTurno = FindAnyObjectByType<FimDeTurno>();
         if (fimDeTurno == null) return false;
 
-        // Evita pausar por cima da tela de "Obrigado por Jogar"
         CanvasGroup cg = fimDeTurno.GetComponentInChildren<CanvasGroup>();
         return cg != null && cg.gameObject.activeInHierarchy && cg.alpha > 0.01f;
     }
@@ -109,10 +110,11 @@ public class PauseManager : MonoBehaviour
     public void PausarJogo()
     {
         if (EstaPausado) return;
+        if (SceneManager.GetActiveScene().name == nomeCenaMenu) return;
+        if (bloquearDuranteFimDeTurno && FimDeTurnoEstaAtivo()) return;
 
         EstaPausado = true;
 
-        // Salva o estado atual do tempo e do cursor (importante para alternar entre Café e Shooter)
         timeScaleAnterior = Time.timeScale > 0f ? Time.timeScale : 1f;
         cursorLockAnterior = Cursor.lockState;
         cursorVisivelAnterior = Cursor.visible;
@@ -124,6 +126,7 @@ public class PauseManager : MonoBehaviour
 
         SincronizarSlidersComAudioManager();
 
+        if (botaoPausaHUD != null) botaoPausaHUD.SetActive(false);
         if (containerPausa != null) containerPausa.SetActive(true);
         if (painelPrincipal != null) painelPrincipal.SetActive(true);
         if (painelOpcoes != null) painelOpcoes.SetActive(false);
@@ -144,6 +147,8 @@ public class PauseManager : MonoBehaviour
         if (painelOpcoes != null) painelOpcoes.SetActive(false);
         if (painelPrincipal != null) painelPrincipal.SetActive(true);
         if (containerPausa != null) containerPausa.SetActive(false);
+
+        AtualizarVisibilidadeBotaoHUD(SceneManager.GetActiveScene().name);
     }
 
     // ================= NAVEGAÇÃO DE OPÇÕES =================
@@ -176,10 +181,8 @@ public class PauseManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        if (containerPausa != null)
-        {
-            containerPausa.SetActive(false);
-        }
+        if (botaoPausaHUD != null) botaoPausaHUD.SetActive(false);
+        if (containerPausa != null) containerPausa.SetActive(false);
 
         if (!string.IsNullOrWhiteSpace(nomeCenaMenu))
         {
@@ -287,11 +290,23 @@ public class PauseManager : MonoBehaviour
             containerPausa.SetActive(false);
         }
 
+        AtualizarVisibilidadeBotaoHUD(cena.name);
+
         if (cena.name != nomeCenaShooter)
         {
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
+    }
+
+    private void AtualizarVisibilidadeBotaoHUD(string nomeCena)
+    {
+        if (botaoPausaHUD == null) return;
+
+        bool ehMenu = nomeCena == nomeCenaMenu;
+        bool esconderNoShooter = ocultarBotaoHUDNoShooter && nomeCena == nomeCenaShooter;
+
+        botaoPausaHUD.SetActive(!ehMenu && !esconderNoShooter && !EstaPausado);
     }
 
     private void OnApplicationFocus(bool temFoco)
