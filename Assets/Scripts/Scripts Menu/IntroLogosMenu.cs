@@ -1,16 +1,23 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using PrimeTween;
 
 public class IntroLogosMenu : MonoBehaviour
 {
     [Header("Painéis e Logos (CanvasGroup)")]
-    [Tooltip("Painel preto em tela cheia que cobre todo o menu no início.")]
+    [Tooltip("Painel preto em tela cheia que cobre todo o menu no início e na saída.")]
     [SerializeField] private CanvasGroup painelFundoPreto;
     [Tooltip("Primeira logo a aparecer (ex: Estúdio / Desenvolvedor).")]
     [SerializeField] private CanvasGroup logo1;
     [Tooltip("Segunda logo a aparecer (ex: Engine / Jam / Parceiro).")]
     [SerializeField] private CanvasGroup logo2;
+
+    [Header("Transição ao Clicar em Jogar")]
+    [Tooltip("Nome exato da cena carregada ao clicar em Jogar (ex: CafeDoUrso_Dia).")]
+    [SerializeField] private string cenaAoJogar = "CafeDoUrso_Dia";
+    [Tooltip("Duração do fade para preto antes de carregar a cena.")]
+    [SerializeField] private float duracaoFadeJogar = 0.8f;
 
     [Header("Modo de Exibição")]
     [Tooltip("Desmarcado: mostra a Logo 1 e depois a Logo 2. Marcado: mostra as duas ao mesmo tempo.")]
@@ -47,6 +54,7 @@ public class IntroLogosMenu : MonoBehaviour
     private Tween tweenEscala2;
     private bool sequenciaAtiva = false;
     private bool saindoParaMenu = false;
+    private bool carregandoCena = false;
 
     private void Awake()
     {
@@ -83,7 +91,7 @@ public class IntroLogosMenu : MonoBehaviour
 
     private void Update()
     {
-        if (!permitirPular || !sequenciaAtiva || saindoParaMenu) return;
+        if (!permitirPular || !sequenciaAtiva || saindoParaMenu || carregandoCena) return;
 
         bool clicouMouse = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
         bool apertouTecla = Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame;
@@ -94,6 +102,53 @@ public class IntroLogosMenu : MonoBehaviour
         }
     }
 
+    // ================= TRANSIÇÃO AO CLICAR EM JOGAR =================
+    public void Jogar()
+    {
+        JogarComFade(cenaAoJogar);
+    }
+
+    public void JogarComFade(string nomeCena)
+    {
+        if (carregandoCena || string.IsNullOrWhiteSpace(nomeCena)) return;
+        carregandoCena = true;
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.TocarSomBotao();
+        }
+
+        if (tweenPrincipal.isAlive) tweenPrincipal.Stop();
+        if (tweenSecundario.isAlive) tweenSecundario.Stop();
+        if (tweenEscala1.isAlive) tweenEscala1.Stop();
+        if (tweenEscala2.isAlive) tweenEscala2.Stop();
+
+        if (logo1 != null) logo1.gameObject.SetActive(false);
+        if (logo2 != null) logo2.gameObject.SetActive(false);
+
+        if (painelFundoPreto == null)
+        {
+            SceneManager.LoadScene(nomeCena);
+            return;
+        }
+
+        painelFundoPreto.gameObject.SetActive(true);
+        painelFundoPreto.blocksRaycasts = true;
+        painelFundoPreto.interactable = true;
+
+        tweenPrincipal = Tween.Alpha(
+            painelFundoPreto,
+            1f,
+            Mathf.Max(0.05f, duracaoFadeJogar),
+            Ease.InQuad,
+            useUnscaledTime: true
+        ).OnComplete(() =>
+        {
+            SceneManager.LoadScene(nomeCena);
+        });
+    }
+
+    // ================= INTRO DE LOGOS =================
     private void PrepararLogo(CanvasGroup cg)
     {
         if (cg == null) return;
@@ -215,7 +270,7 @@ public class IntroLogosMenu : MonoBehaviour
 
     private void FinalizarParaMenu()
     {
-        if (saindoParaMenu) return;
+        if (saindoParaMenu || carregandoCena) return;
         saindoParaMenu = true;
 
         if (tweenPrincipal.isAlive) tweenPrincipal.Stop();
@@ -236,7 +291,7 @@ public class IntroLogosMenu : MonoBehaviour
 
         tweenPrincipal = Tween.Alpha(painelFundoPreto, 0f, duracaoFadeSaidaPreto, Ease.OutQuad).OnComplete(() =>
         {
-            if (painelFundoPreto != null)
+            if (painelFundoPreto != null && !carregandoCena)
             {
                 painelFundoPreto.gameObject.SetActive(false);
             }
