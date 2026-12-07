@@ -96,8 +96,14 @@ public class CoffeeCollectible : MonoBehaviour
     {
         Debug.Log("Saca de café coletada! Estoque + " + coffeeAmount);
 
-        // PlayerInventory inventario = FindFirstObjectByType<PlayerInventory>();
-        // inventario.AdicionarCafe(coffeeAmount);
+        CoffeeHUDManager hudCafe = CoffeeHUDManager.Instance != null
+            ? CoffeeHUDManager.Instance
+            : FindAnyObjectByType<CoffeeHUDManager>();
+
+        if (hudCafe != null)
+        {
+            hudCafe.AdicionarCafe(coffeeAmount);
+        }
 
         if (collectEffect != null)
         {
