@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -32,6 +33,8 @@ public class AnimacaoFramesUI
 public class MaosUIManager : MonoBehaviour
 {
     public static MaosUIManager Instancia { get; private set; }
+
+    public event Action<bool> AoAlterarVisibilidadeArmas;
 
     [Header("Referências de UI (Duas Mãos)")]
     [FormerlySerializedAs("imagemMaos")]
@@ -95,6 +98,12 @@ public class MaosUIManager : MonoBehaviour
     [SerializeField] private float inclinacaoPassoZ = 1.8f;
     [SerializeField] private float tempoPasso = 0.24f;
 
+    [Header("PrimeTween - Recarga (Apenas Mão Direita)")]
+    [Tooltip("Quantos pixels a escopeta desce para sair completamente da tela.")]
+    [SerializeField] private float distanciaDescidaRecarga = 550f;
+    [Tooltip("Inclinação leve da escopeta ao abaixar para recarregar.")]
+    [SerializeField] private float inclinacaoRecargaZ = -10f;
+
     [Header("PrimeTween - Impactos de Ação")]
     [Tooltip("Empurrão de coice ao atirar (X, Y em pixels).")]
     [SerializeField] private Vector3 forcaCoiceTiro = new Vector3(36f, -40f, 0f);
@@ -109,7 +118,7 @@ public class MaosUIManager : MonoBehaviour
     [SerializeField] private Vector3 forcaGolpeMelee = new Vector3(35f, -15f, 0f);
     [SerializeField] private float duracaoGolpeMelee = 0.24f;
 
-    // Estado independente da Mão Direita (Idle / Tiro)
+    // Estado independente da Mão Direita (Idle / Tiro / Recarga)
     private bool atirandoDireita = false;
     private int frameDireita = 0;
     private float cronometroDireita = 0f;
@@ -123,6 +132,7 @@ public class MaosUIManager : MonoBehaviour
 
     private bool estaAndando = false;
     private bool armasOcultasPorCutscene = false;
+    private bool estaRecarregando = false;
 
     private RectTransform rectDireita;
     private RectTransform rectEsquerda;
@@ -147,6 +157,12 @@ public class MaosUIManager : MonoBehaviour
 
     private Tween tweenEsquerdaPos;
     private Tween tweenEsquerdaRot;
+
+    private Tween tweenRecargaSeq;
+    private Tween tweenRecargaRot;
+
+    public bool EstaRecarregando => estaRecarregando;
+    public bool ArmasVisiveis => !armasOcultasPorCutscene;
 
     public EstadoMaosUI EstadoAtual
     {
@@ -218,13 +234,105 @@ public class MaosUIManager : MonoBehaviour
 
     private void Start()
     {
-        VoltarParaIdle();
+        if (!armasOcultasPorCutscene)
+        {
+            VoltarParaIdle();
+        }
     }
 
     private void Update()
     {
         AtualizarAnimacaoMaoDireita();
         AtualizarAnimacaoMaoEsquerda();
+    }
+
+    // =========================================================
+    // RECARGA (APENAS MÃO DIREITA DESCE E VOLTA)
+    // =========================================================
+
+    public void IniciarRecarga(
+        float atrasoAntesDeDescer,
+        float duracaoDescer,
+        float tempoForaDeTela,
+        float duracaoSubir,
+        Action aoConcluirRecarga = null)
+    {
+        if (estaRecarregando) return;
+
+        estaRecarregando = true;
+        PararTweensRecarga();
+
+        if (rectDireita == null)
+        {
+            tweenRecargaSeq = Tween.Delay(
+                Mathf.Max(0.05f, atrasoAntesDeDescer + duracaoDescer + tempoForaDeTela + duracaoSubir),
+                () => FinalizarRecarga(aoConcluirRecarga)
+            );
+            return;
+        }
+
+        tweenRecargaSeq = Tween.Delay(Mathf.Max(0f, atrasoAntesDeDescer), () =>
+        {
+            VoltarMaoDireitaParaIdle();
+
+            float tempoDescer = Mathf.Max(0.05f, duracaoDescer);
+            float tempoEspera = Mathf.Max(0f, tempoForaDeTela);
+            float tempoSubir = Mathf.Max(0.05f, duracaoSubir);
+
+            Vector3 posAbaixada = posBaseDireita + new Vector3(0f, -Mathf.Abs(distanciaDescidaRecarga), 0f);
+            Vector3 rotAbaixada = rotBaseDireita + new Vector3(0f, 0f, inclinacaoRecargaZ);
+
+            tweenRecargaRot = Tween.LocalRotation(
+                rectDireita,
+                rotAbaixada,
+                tempoDescer,
+                Ease.InQuad
+            );
+
+            tweenRecargaSeq = Tween.LocalPosition(
+                rectDireita,
+                posAbaixada,
+                tempoDescer,
+                Ease.InBack
+            ).OnComplete(() =>
+            {
+                tweenRecargaSeq = Tween.Delay(tempoEspera, () =>
+                {
+                    tweenRecargaRot = Tween.LocalRotation(
+                        rectDireita,
+                        rotBaseDireita,
+                        tempoSubir,
+                        Ease.OutQuad
+                    );
+
+                    tweenRecargaSeq = Tween.LocalPosition(
+                        rectDireita,
+                        posBaseDireita,
+                        tempoSubir,
+                        Ease.OutBack
+                    ).OnComplete(() => FinalizarRecarga(aoConcluirRecarga));
+                });
+            });
+        });
+    }
+
+    private void FinalizarRecarga(Action aoConcluirRecarga)
+    {
+        estaRecarregando = false;
+
+        if (rectDireita != null)
+        {
+            rectDireita.localPosition = posBaseDireita;
+            rectDireita.localEulerAngles = rotBaseDireita;
+        }
+
+        aoConcluirRecarga?.Invoke();
+    }
+
+    private void PararTweensRecarga()
+    {
+        if (tweenRecargaSeq.isAlive) tweenRecargaSeq.Stop();
+        if (tweenRecargaRot.isAlive) tweenRecargaRot.Stop();
     }
 
     // =========================================================
@@ -245,7 +353,6 @@ public class MaosUIManager : MonoBehaviour
         imagemMascaraIntro.preserveAspect = true;
         rectMascara = imagemMascaraIntro.rectTransform;
 
-        // Ancorado na base central da tela para as mangas não desencostarem ao subir
         rectMascara.anchorMin = new Vector2(0.5f, 0f);
         rectMascara.anchorMax = new Vector2(0.5f, 0f);
         rectMascara.pivot = new Vector2(0.5f, 0f);
@@ -302,6 +409,8 @@ public class MaosUIManager : MonoBehaviour
 
         if (!visivel)
         {
+            PararTweensRecarga();
+            estaRecarregando = false;
             atirandoDireita = false;
             ResetarTransformDireita();
             if (imagemMaoDireita != null) imagemMaoDireita.enabled = false;
@@ -311,6 +420,8 @@ public class MaosUIManager : MonoBehaviour
         {
             VoltarParaIdle();
         }
+
+        AoAlterarVisibilidadeArmas?.Invoke(visivel);
     }
 
     // =========================================================
@@ -381,7 +492,7 @@ public class MaosUIManager : MonoBehaviour
 
     public void TocarTiro()
     {
-        if (armasOcultasPorCutscene) return;
+        if (armasOcultasPorCutscene || estaRecarregando) return;
 
         if (animacaoTiro == null || animacaoTiro.frames == null || animacaoTiro.frames.Count == 0 || animacaoTiro.frames[0] == null)
         {
@@ -640,6 +751,8 @@ public class MaosUIManager : MonoBehaviour
 
     private void OnDisable()
     {
+        PararTweensRecarga();
+        estaRecarregando = false;
         PararTweensLocomocao();
         ResetarTransformDireita();
         ResetarTransformEsquerda();
