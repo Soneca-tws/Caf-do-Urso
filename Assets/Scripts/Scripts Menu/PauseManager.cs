@@ -11,6 +11,8 @@ public class PauseManager : MonoBehaviour
     [Header("Configuração de Cenas")]
     [Tooltip("Nome exato da cena de Menu (onde a pausa não deve abrir).")]
     [SerializeField] private string nomeCenaMenu = "Menu";
+    [Tooltip("Nome exato da cena de tiro (onde o cursor fica travado durante o jogo).")]
+    [SerializeField] private string nomeCenaShooter = "CenaShooter";
 
     [Header("Painéis de UI")]
     [Tooltip("Objeto pai que contém o fundo escuro e todos os painéis da pausa.")]
@@ -278,10 +280,29 @@ public class PauseManager : MonoBehaviour
     {
         EstaPausado = false;
         Time.timeScale = 1f;
+        Time.fixedDeltaTime = 0.02f;
 
         if (containerPausa != null)
         {
             containerPausa.SetActive(false);
+        }
+
+        if (cena.name != nomeCenaShooter)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+    }
+
+    private void OnApplicationFocus(bool temFoco)
+    {
+        if (!temFoco) return;
+
+        string cenaAtual = SceneManager.GetActiveScene().name;
+        if (EstaPausado || cenaAtual != nomeCenaShooter)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
     }
 }
