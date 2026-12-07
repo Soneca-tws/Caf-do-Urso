@@ -38,8 +38,13 @@ public class AudioManager : MonoBehaviour
     private AudioSource fonteSFX;
 
     private Tween tweenFadeMusica;
+    private Tween tweenPitchSlowMo;
     private AudioClip musicaAtual;
     private float multiplicadorMusicaAtual = 1f;
+    private float multiplicadorPitchSFX = 1f;
+    private float ultimoPitchBaseSFX = 1f;
+
+    private readonly Dictionary<AudioSource, float> pitchesOriginaisCena = new Dictionary<AudioSource, float>();
 
     // Mesma chave já usada no MenuController para manter compatibilidade
     private const string PREF_VOLUME_GERAL = "VolumeGeral";
@@ -106,6 +111,7 @@ public class AudioManager : MonoBehaviour
     // ================= TROCA AUTOMÁTICA DE MÚSICA POR CENA =================
     private void AoCarregarCena(Scene cena, LoadSceneMode modo)
     {
+        pitchesOriginaisCena.Clear();
         AplicarMusicaDaCena(cena.name);
     }
 
@@ -208,12 +214,96 @@ public class AudioManager : MonoBehaviour
         );
     }
 
+    // ================= SLOW MOTION NO ÁUDIO =================
+    public void DefinirSlowMotion(bool ativo, float pitchMusicaAlvo = 0.6f, float multiplicadorSFXAlvo = 0.5f, float duracaoTransicao = 0.15f)
+    {
+        if (tweenPitchSlowMo.isAlive) tweenPitchSlowMo.Stop();
+
+        float destinoMusica = ativo ? Mathf.Clamp(pitchMusicaAlvo, 0.1f, 1f) : 1f;
+        float destinoSFX = ativo ? Mathf.Clamp(multiplicadorSFXAlvo, 0.1f, 1f) : 1f;
+
+        if (ativo)
+        {
+            RegistrarFontesDaCena();
+        }
+
+        float inicioMusica = fonteMusica != null ? fonteMusica.pitch : 1f;
+        float inicioSFX = multiplicadorPitchSFX;
+
+        if (duracaoTransicao <= 0.001f)
+        {
+            AplicarPitchSlowMo(destinoMusica, destinoSFX, !ativo);
+            return;
+        }
+
+        tweenPitchSlowMo = Tween.Custom(
+            0f,
+            1f,
+            duracaoTransicao,
+            t =>
+            {
+                float pMusica = Mathf.Lerp(inicioMusica, destinoMusica, t);
+                float pSFX = Mathf.Lerp(inicioSFX, destinoSFX, t);
+                AplicarPitchSlowMo(pMusica, pSFX, false);
+            },
+            Ease.OutQuad,
+            useUnscaledTime: true
+        ).OnComplete(() =>
+        {
+            AplicarPitchSlowMo(destinoMusica, destinoSFX, !ativo);
+        });
+    }
+
+    private void RegistrarFontesDaCena()
+    {
+        AudioSource[] todasAsFontes = FindObjectsByType<AudioSource>(FindObjectsSortMode.None);
+        for (int i = 0; i < todasAsFontes.Length; i++)
+        {
+            AudioSource fonte = todasAsFontes[i];
+            if (fonte == null || fonte == fonteMusica || fonte == fonteSFX) continue;
+
+            if (!pitchesOriginaisCena.ContainsKey(fonte))
+            {
+                pitchesOriginaisCena[fonte] = fonte.pitch;
+            }
+        }
+    }
+
+    private void AplicarPitchSlowMo(float pitchMusica, float multSFX, bool limparRegistroCena)
+    {
+        if (fonteMusica != null)
+        {
+            fonteMusica.pitch = pitchMusica;
+        }
+
+        multiplicadorPitchSFX = multSFX;
+
+        if (fonteSFX != null)
+        {
+            fonteSFX.pitch = ultimoPitchBaseSFX * multiplicadorPitchSFX;
+        }
+
+        foreach (var par in pitchesOriginaisCena)
+        {
+            if (par.Key != null)
+            {
+                par.Key.pitch = par.Value * multiplicadorPitchSFX;
+            }
+        }
+
+        if (limparRegistroCena)
+        {
+            pitchesOriginaisCena.Clear();
+        }
+    }
+
     // ================= EFEITOS SONOROS (SFX) =================
     public void TocarSFX(AudioClip clip, float variacaoPitch = 0.05f, float volumeEscala = 1f)
     {
         if (clip == null || fonteSFX == null) return;
 
-        fonteSFX.pitch = 1f + Random.Range(-variacaoPitch, variacaoPitch);
+        ultimoPitchBaseSFX = 1f + Random.Range(-variacaoPitch, variacaoPitch);
+        fonteSFX.pitch = ultimoPitchBaseSFX * multiplicadorPitchSFX;
         fonteSFX.PlayOneShot(clip, volumeSFX * volumeEscala);
     }
 
@@ -221,7 +311,18 @@ public class AudioManager : MonoBehaviour
     {
         if (clip == null) return;
 
-        AudioSource.PlayClipAtPoint(clip, posicao, volumeGeral * volumeSFX * volumeEscala);
+        GameObject tempAudio = new GameObject("SFX_Local_Temp");
+        tempAudio.transform.position = posicao;
+
+        AudioSource fonteTemp = tempAudio.AddComponent<AudioSource>();
+        fonteTemp.clip = clip;
+        fonteTemp.spatialBlend = 1f;
+        fonteTemp.volume = volumeGeral * volumeSFX * volumeEscala;
+        fonteTemp.pitch = multiplicadorPitchSFX;
+        fonteTemp.Play();
+
+        float duracaoReal = clip.length / Mathf.Max(0.1f, multiplicadorPitchSFX);
+        Destroy(tempAudio, duracaoReal + 0.1f);
     }
 
     // Atalhos prontos para ligar em botões e eventos desde já
@@ -265,5 +366,6 @@ public class AudioManager : MonoBehaviour
     private void OnDestroy()
     {
         if (tweenFadeMusica.isAlive) tweenFadeMusica.Stop();
+        if (tweenPitchSlowMo.isAlive) tweenPitchSlowMo.Stop();
     }
 }

@@ -16,8 +16,15 @@ public class SlowMotionManager : MonoBehaviour
     [Tooltip("Global Volume exclusivo dos efeitos de câmera lenta (deve iniciar com Weight 0).")]
     public Volume volumeSlowMo;
 
-    [Tooltip("Tempo em segundos (tempo real) para o efeito visual aparecer e sumir.")]
+    [Tooltip("Tempo em segundos (tempo real) para o efeito visual e o áudio entrarem e saírem.")]
     public float duracaoTransicaoVisual = 0.15f;
+
+    [Header("Áudio em Câmera Lenta")]
+    [Tooltip("Velocidade/tom da música durante a câmera lenta (0.6 = 60% da velocidade).")]
+    [Range(0.2f, 1f)] public float pitchMusicaSlowMo = 0.6f;
+
+    [Tooltip("Velocidade/tom dos efeitos sonoros durante a câmera lenta (0.5 = 50% da velocidade).")]
+    [Range(0.2f, 1f)] public float pitchSFXSlowMo = 0.5f;
     
     private bool isSlowMo = false;
     private float timer;
@@ -68,6 +75,11 @@ public class SlowMotionManager : MonoBehaviour
         Time.fixedDeltaTime = defaultFixedDeltaTime * Time.timeScale;
 
         AnimarVolume(1f);
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.DefinirSlowMotion(true, pitchMusicaSlowMo, pitchSFXSlowMo, duracaoTransicaoVisual);
+        }
         
         Debug.Log("Câmera Lenta ATIVADA!");
     }
@@ -84,6 +96,11 @@ public class SlowMotionManager : MonoBehaviour
         }
 
         AnimarVolume(0f);
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.DefinirSlowMotion(false, 1f, 1f, duracaoTransicaoVisual);
+        }
         
         Debug.Log("Tempo NORMAL!");
     }
@@ -117,6 +134,11 @@ public class SlowMotionManager : MonoBehaviour
         if (volumeSlowMo != null)
         {
             volumeSlowMo.weight = 0f;
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.DefinirSlowMotion(false, 1f, 1f, 0f);
         }
 
         if (isSlowMo)
