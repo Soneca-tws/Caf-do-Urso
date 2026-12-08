@@ -8,6 +8,7 @@ using PrimeTween;
 public class MenuController : MonoBehaviour
 {
     [Header("Menu Principal")]
+    [Tooltip("Deixe vazio (None) se não quiser animação na logo do menu.")]
     public RectTransform titulo;
     public RectTransform grupoBotoes;
     public CanvasGroup canvasGroupBotoes;
@@ -32,6 +33,21 @@ public class MenuController : MonoBehaviour
     public TextMeshProUGUI textoSensibilidade;
     public Toggle toggleTelaCheia;
 
+    [Header("Janela de Como Jogar")]
+    [Tooltip("Se deixar vazio, uma janela placeholder com botão 'X' será criada automaticamente.")]
+    public RectTransform painelComoJogar;
+    public CanvasGroup canvasGroupComoJogar;
+    [Tooltip("Arraste aqui o botão 'X' do canto da janela de Como Jogar quando criar a definitiva.")]
+    public Button botaoFecharComoJogar;
+
+    [Header("Abas de Esquemas (Como Jogar)")]
+    public Button botaoEsquema1;
+    public GameObject conteudoEsquema1;
+    public Button botaoEsquema2;
+    public GameObject conteudoEsquema2;
+    public Color corAbaAtiva = Color.white;
+    public Color corAbaInativa = new Color(0.65f, 0.65f, 0.65f, 1f);
+
     [Header("Janela de Créditos")]
     [Tooltip("Se deixar vazio, uma janela placeholder com botão 'X' será criada automaticamente.")]
     public RectTransform painelCreditos;
@@ -52,12 +68,18 @@ public class MenuController : MonoBehaviour
 
     private void Start()
     {
+        if (painelComoJogar == null)
+        {
+            CriarPlaceholderComoJogar();
+        }
+
         if (painelCreditos == null)
         {
             CriarPlaceholderCreditos();
         }
 
         ConfigurarBotoesFechar();
+        ConfigurarAbasComoJogar();
         ConfigurarControlesOpcoes();
         PrepararEstadoInicial();
 
@@ -76,11 +98,59 @@ public class MenuController : MonoBehaviour
             botaoFecharOpcoes.onClick.AddListener(BotaoVoltarOpcoes);
         }
 
+        if (botaoFecharComoJogar != null)
+        {
+            botaoFecharComoJogar.onClick.RemoveListener(BotaoVoltarComoJogar);
+            botaoFecharComoJogar.onClick.AddListener(BotaoVoltarComoJogar);
+        }
+
         if (botaoFecharCreditos != null)
         {
             botaoFecharCreditos.onClick.RemoveListener(BotaoVoltarCreditos);
             botaoFecharCreditos.onClick.AddListener(BotaoVoltarCreditos);
         }
+    }
+
+    private void ConfigurarAbasComoJogar()
+    {
+        if (botaoEsquema1 != null)
+        {
+            botaoEsquema1.onClick.RemoveListener(MostrarEsquema1);
+            botaoEsquema1.onClick.AddListener(MostrarEsquema1);
+        }
+
+        if (botaoEsquema2 != null)
+        {
+            botaoEsquema2.onClick.RemoveListener(MostrarEsquema2);
+            botaoEsquema2.onClick.AddListener(MostrarEsquema2);
+        }
+
+        MostrarEsquema1();
+    }
+
+    public void MostrarEsquema1()
+    {
+        if (conteudoEsquema1 != null) conteudoEsquema1.SetActive(true);
+        if (conteudoEsquema2 != null) conteudoEsquema2.SetActive(false);
+
+        AtualizarVisualAbas(esquema1Ativo: true);
+    }
+
+    public void MostrarEsquema2()
+    {
+        if (conteudoEsquema1 != null) conteudoEsquema1.SetActive(false);
+        if (conteudoEsquema2 != null) conteudoEsquema2.SetActive(true);
+
+        AtualizarVisualAbas(esquema1Ativo: false);
+    }
+
+    private void AtualizarVisualAbas(bool esquema1Ativo)
+    {
+        if (botaoEsquema1 != null && botaoEsquema1.targetGraphic != null)
+            botaoEsquema1.targetGraphic.color = esquema1Ativo ? corAbaAtiva : corAbaInativa;
+
+        if (botaoEsquema2 != null && botaoEsquema2.targetGraphic != null)
+            botaoEsquema2.targetGraphic.color = esquema1Ativo ? corAbaInativa : corAbaAtiva;
     }
 
     private void PrepararEstadoInicial()
@@ -106,6 +176,7 @@ public class MenuController : MonoBehaviour
         }
 
         InicializarJanela(painelOpcoes, canvasGroupOpcoes);
+        InicializarJanela(painelComoJogar, canvasGroupComoJogar);
         InicializarJanela(painelCreditos, canvasGroupCreditos);
     }
 
@@ -226,13 +297,13 @@ public class MenuController : MonoBehaviour
     private void AtualizarTextoVolumeMusica(float valor)
     {
         if (textoVolumeMusica != null)
-            textoVolumeMusica.text = Mathf.RoundToInt(valor * 100f) + "%";
+            textoVolumeMusica.text = $"Volume:({Mathf.RoundToInt(valor * 100f)}%)";
     }
 
     private void AtualizarTextoVolumeSFX(float valor)
     {
         if (textoVolumeSFX != null)
-            textoVolumeSFX.text = Mathf.RoundToInt(valor * 100f) + "%";
+            textoVolumeSFX.text = $"SFX:({Mathf.RoundToInt(valor * 100f)}%)";
     }
 
     private void AtualizarTextoSensibilidade(float valor)
@@ -260,6 +331,18 @@ public class MenuController : MonoBehaviour
         FecharJanelaSobreposta(painelOpcoes, canvasGroupOpcoes);
     }
 
+    // ================= POP-UP DE COMO JOGAR =================
+    public void BotaoComoJogar()
+    {
+        MostrarEsquema1();
+        AbrirJanelaSobreposta(painelComoJogar, canvasGroupComoJogar);
+    }
+
+    public void BotaoVoltarComoJogar()
+    {
+        FecharJanelaSobreposta(painelComoJogar, canvasGroupComoJogar);
+    }
+
     // ================= POP-UP DE CRÉDITOS =================
     public void BotaoCreditos()
     {
@@ -276,6 +359,10 @@ public class MenuController : MonoBehaviour
         if (painelOpcoes != null && painelOpcoes.gameObject.activeSelf)
         {
             BotaoVoltarOpcoes();
+        }
+        else if (painelComoJogar != null && painelComoJogar.gameObject.activeSelf)
+        {
+            BotaoVoltarComoJogar();
         }
         else if (painelCreditos != null && painelCreditos.gameObject.activeSelf)
         {
@@ -353,14 +440,59 @@ public class MenuController : MonoBehaviour
             });
     }
 
+    // ================= PLACEHOLDER AUTOMÁTICO DE COMO JOGAR =================
+    private void CriarPlaceholderComoJogar()
+    {
+        CriarJanelaPlaceholder(
+            nomeObjeto: "PainelComoJogar_Placeholder",
+            tituloTexto: "COMO JOGAR",
+            conteudoTexto: "<b>Controles Básicos</b>\n\n" +
+                            "• <b>WASD</b> — Movimentar\n" +
+                            "• <b>Botão Esquerdo</b> — Atirar / Interagir\n" +
+                            "• <b>Botão Direito</b> — Ataque Melee\n" +
+                            "• <b>R</b> — Recarregar Escopeta\n" +
+                            "• <b>ESC</b> — Pausar o Jogo\n\n" +
+                            "<size=80%><color=#AAAAAA>(Tela temporária - substituir pelo painel final)</color></size>",
+            out painelComoJogar,
+            out canvasGroupComoJogar,
+            out botaoFecharComoJogar
+        );
+    }
+
     // ================= PLACEHOLDER AUTOMÁTICO DE CRÉDITOS =================
     private void CriarPlaceholderCreditos()
     {
+        CriarJanelaPlaceholder(
+            nomeObjeto: "PainelCreditos_Placeholder",
+            tituloTexto: "CRÉDITOS",
+            conteudoTexto: "<b>Equipe de Desenvolvimento</b>\n\n" +
+                            "• Game Design & Programação — Nome 1\n" +
+                            "• Arte 2D / 3D & UI — Nome 2\n" +
+                            "• Áudio & Trilha Sonora — Nome 3\n\n" +
+                            "<size=80%><color=#AAAAAA>(Tela temporária - substituir pelo painel final)</color></size>",
+            out painelCreditos,
+            out canvasGroupCreditos,
+            out botaoFecharCreditos
+        );
+    }
+
+    private void CriarJanelaPlaceholder(
+        string nomeObjeto,
+        string tituloTexto,
+        string conteudoTexto,
+        out RectTransform rectOut,
+        out CanvasGroup cgOut,
+        out Button btnOut)
+    {
+        rectOut = null;
+        cgOut = null;
+        btnOut = null;
+
         Canvas canvas = GetComponentInParent<Canvas>();
         if (canvas == null) canvas = FindFirstObjectByType<Canvas>();
         if (canvas == null) return;
 
-        GameObject janelaObj = new GameObject("PainelCreditos_Placeholder", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        GameObject janelaObj = new GameObject(nomeObjeto, typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
         janelaObj.transform.SetParent(canvas.transform, false);
 
         RectTransform rectJanela = janelaObj.GetComponent<RectTransform>();
@@ -402,7 +534,7 @@ public class MenuController : MonoBehaviour
         tmpBtn.alignment = TextAlignmentOptions.Center;
         tmpBtn.color = Color.white;
 
-        GameObject tituloObj = new GameObject("TituloCreditos", typeof(RectTransform), typeof(TextMeshProUGUI));
+        GameObject tituloObj = new GameObject("TituloJanela", typeof(RectTransform), typeof(TextMeshProUGUI));
         tituloObj.transform.SetParent(janelaObj.transform, false);
         RectTransform rectTitulo = tituloObj.GetComponent<RectTransform>();
         rectTitulo.anchorMin = new Vector2(0.5f, 1f);
@@ -411,13 +543,13 @@ public class MenuController : MonoBehaviour
         rectTitulo.anchoredPosition = new Vector2(0f, -45f);
 
         TextMeshProUGUI tmpTitulo = tituloObj.GetComponent<TextMeshProUGUI>();
-        tmpTitulo.text = "CRÉDITOS";
+        tmpTitulo.text = tituloTexto;
         tmpTitulo.fontSize = 34f;
         tmpTitulo.fontStyle = FontStyles.Bold;
         tmpTitulo.alignment = TextAlignmentOptions.Center;
         tmpTitulo.color = Color.white;
 
-        GameObject listaObj = new GameObject("ListaCreditos", typeof(RectTransform), typeof(TextMeshProUGUI));
+        GameObject listaObj = new GameObject("ConteudoJanela", typeof(RectTransform), typeof(TextMeshProUGUI));
         listaObj.transform.SetParent(janelaObj.transform, false);
         RectTransform rectLista = listaObj.GetComponent<RectTransform>();
         rectLista.anchorMin = new Vector2(0.5f, 0.5f);
@@ -426,18 +558,14 @@ public class MenuController : MonoBehaviour
         rectLista.anchoredPosition = new Vector2(0f, -20f);
 
         TextMeshProUGUI tmpLista = listaObj.GetComponent<TextMeshProUGUI>();
-        tmpLista.text = "<b>Equipe de Desenvolvimento</b>\n\n" +
-                        "• Game Design & Programação — Nome 1\n" +
-                        "• Arte 2D / 3D & UI — Nome 2\n" +
-                        "• Áudio & Trilha Sonora — Nome 3\n\n" +
-                        "<size=80%><color=#AAAAAA>(Tela temporária - substituir pelo painel final)</color></size>";
+        tmpLista.text = conteudoTexto;
         tmpLista.fontSize = 22f;
         tmpLista.alignment = TextAlignmentOptions.Center;
         tmpLista.color = new Color(0.92f, 0.92f, 0.92f, 1f);
 
-        painelCreditos = rectJanela;
-        canvasGroupCreditos = cgJanela;
-        botaoFecharCreditos = btn;
+        rectOut = rectJanela;
+        cgOut = cgJanela;
+        btnOut = btn;
     }
 
     // ================= SAIR =================
