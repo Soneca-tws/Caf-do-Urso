@@ -355,6 +355,7 @@ public class DialogueView : MonoBehaviour
 
     public bool TentarCompletarDigitacao()
     {
+        if (PauseManager.EstaPausado || Time.timeScale <= 0f) return false;
         if (!tweenDigitacao.isAlive) return false;
 
         tweenDigitacao.Stop();

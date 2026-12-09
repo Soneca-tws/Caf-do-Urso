@@ -44,7 +44,7 @@ public class DialogueRunner : MonoBehaviour
 
     public void AdvanceDialogue()
     {
-        if (!isPlaying) return;
+        if (!isPlaying || PauseManager.EstaPausado || Time.timeScale <= 0f) return;
 
         if (isSingleLineMode)
         {
