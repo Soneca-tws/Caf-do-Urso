@@ -1203,6 +1203,21 @@ MonoBehaviour:
   somSwooshBalcao: {fileID: 0}
   somSwooshMesa: {fileID: 0}
   somPularDialogo: {fileID: 8300000, guid: 73af3c7a353cd52408c04dc3103e85d1, type: 3}
+  somTiroProtagonista: {fileID: 8300000, guid: f52c99fa920bb3c4ea26df349e3f8a34, type: 3}
+  somRecarregarArma: {fileID: 8300000, guid: 2c7a48be772224c43b269d9df2ac2d0b, type: 3}
+  somTiroInimigo: {fileID: 8300000, guid: db1d1025bb3db1f4dbf4c906b1990aa0, type: 3}
+  somMorteInimigo: {fileID: 8300000, guid: d44f793f582f284459c6fb724fd2b561, type: 3}
+  somTiroAcertandoMaquina: {fileID: 8300000, guid: 2394dce317f33cb428ceda032172d2aa, type: 3}
+  somMaquinaQuebrando: {fileID: 8300000, guid: b300f68c10e73c64584a6cd4a20e58d0, type: 3}
+  somBastaoNoAr: {fileID: 8300000, guid: 09878a50cdd8d4c409be92c93c243dfa, type: 3}
+  somBastaoNoAr2: {fileID: 8300000, guid: 888962fe525664a4baa83a68b1012ba7, type: 3}
+  somBastaoNoInimigo: {fileID: 8300000, guid: 6cefe27b897a6254991a6f56ec83bc41, type: 3}
+  somBastaoRefletindoTiro: {fileID: 8300000, guid: 279e4977b3986494882df68748d49bcc, type: 3}
+  somDeslizar: {fileID: 0}
+  somPassoCorrer: {fileID: 8300000, guid: eaafb742088188444ad66fe6f9e29e21, type: 3}
+  somPassoCorrer2: {fileID: 8300000, guid: 153ee94f00c86b24ab23cfdf38e8de16, type: 3}
+  somPegarCaixa: {fileID: 8300000, guid: 74eef8211f8cd23468fb0b68b1f68b2e, type: 3}
+  somImpactoTextoIntro: {fileID: 8300000, guid: 36aed0d0240c5434db97c55d20c15edc, type: 3}
   somColetarItem: {fileID: 0}
   somAbrirPorta: {fileID: 0}
   somDano: {fileID: 0}
