@@ -136,8 +136,18 @@ public class PauseManager : MonoBehaviour
         FimDeTurno fimDeTurno = FindAnyObjectByType<FimDeTurno>();
         if (fimDeTurno == null) return false;
 
+        if (fimDeTurno.SequenciaEmAndamento) return true;
+
         CanvasGroup cg = fimDeTurno.GetComponentInChildren<CanvasGroup>();
         return cg != null && cg.gameObject.activeInHierarchy && cg.alpha > 0.01f;
+    }
+
+    public void NotificarInicioFimDeTurno()
+    {
+        if (bloquearDuranteFimDeTurno && botaoPausaHUD != null)
+        {
+            botaoPausaHUD.SetActive(false);
+        }
     }
 
     // ================= CONTROLE DE PAUSA =================
@@ -584,8 +594,9 @@ public class PauseManager : MonoBehaviour
 
         bool ehMenu = nomeCena == nomeCenaMenu;
         bool esconderNoShooter = ocultarBotaoHUDNoShooter && nomeCena == nomeCenaShooter;
+        bool bloqueadoFimDeTurno = bloquearDuranteFimDeTurno && FimDeTurnoEstaAtivo();
 
-        botaoPausaHUD.SetActive(!ehMenu && !esconderNoShooter && !EstaPausado);
+        botaoPausaHUD.SetActive(!ehMenu && !esconderNoShooter && !EstaPausado && !bloqueadoFimDeTurno);
     }
 
     private void OnApplicationFocus(bool temFoco)

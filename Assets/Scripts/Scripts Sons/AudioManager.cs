@@ -52,6 +52,10 @@ public class AudioManager : MonoBehaviour
     public AudioClip somPularDialogo;
 
     [Header("Sons da Noite / Shooter")]
+    [Tooltip("Som de sirene tocado em loop ao fundo durante a cena do shooter.")]
+    public AudioClip somSireneAmbiente;
+    [Tooltip("Nome exato da cena onde a sirene toca automaticamente em loop.")]
+    public string nomeCenaSirene = "CenaShooter";
     [Tooltip("Som de disparo da arma do protagonista.")]
     public AudioClip somTiroProtagonista;
     [Tooltip("Som ao recarregar a arma do protagonista.")]
@@ -96,8 +100,10 @@ public class AudioManager : MonoBehaviour
 
     private AudioSource fonteMusica;
     private AudioSource fonteSFX;
+    private AudioSource fonteSirene;
 
     private Tween tweenFadeMusica;
+    private Tween tweenFadeSirene;
     private Tween tweenPitchSlowMo;
     private AudioClip musicaAtual;
     private float multiplicadorMusicaAtual = 1f;
@@ -143,10 +149,14 @@ public class AudioManager : MonoBehaviour
 
     private void Start()
     {
+        string cenaInicial = SceneManager.GetActiveScene().name;
+
         if (!musicaDefinidaManualmente)
         {
-            AplicarMusicaDaCena(SceneManager.GetActiveScene().name);
+            AplicarMusicaDaCena(cenaInicial);
         }
+
+        AtualizarSireneDaCena(cenaInicial);
     }
 
     private void ConfigurarFontesDeAudio()
@@ -158,6 +168,10 @@ public class AudioManager : MonoBehaviour
         fonteSFX = gameObject.AddComponent<AudioSource>();
         fonteSFX.loop = false;
         fonteSFX.playOnAwake = false;
+
+        fonteSirene = gameObject.AddComponent<AudioSource>();
+        fonteSirene.loop = true;
+        fonteSirene.playOnAwake = false;
     }
 
     private void CarregarVolumesSalvos()
@@ -170,12 +184,13 @@ public class AudioManager : MonoBehaviour
         AtualizarVolumeFonteMusica();
     }
 
-    // ================= TROCA AUTOMÁTICA DE MÚSICA POR CENA =================
+    // ================= TROCA AUTOMÁTICA DE MÚSICA E AMBIENTE POR CENA =================
     private void AoCarregarCena(Scene cena, LoadSceneMode modo)
     {
         pitchesOriginaisCena.Clear();
         musicaDefinidaManualmente = false;
         AplicarMusicaDaCena(cena.name);
+        AtualizarSireneDaCena(cena.name);
     }
 
     public void AplicarMusicaDaCena(string nomeCena)
@@ -193,6 +208,69 @@ public class AudioManager : MonoBehaviour
                 return;
             }
         }
+    }
+
+    private void AtualizarSireneDaCena(string nomeCena)
+    {
+        if (!string.IsNullOrEmpty(nomeCena) &&
+            !string.IsNullOrEmpty(nomeCenaSirene) &&
+            nomeCena.Trim() == nomeCenaSirene.Trim() &&
+            somSireneAmbiente != null)
+        {
+            IniciarSirene();
+        }
+        else
+        {
+            PararSirene();
+        }
+    }
+
+    public void IniciarSirene(AudioClip clipEspecifico = null)
+    {
+        AudioClip clip = clipEspecifico != null ? clipEspecifico : somSireneAmbiente;
+        if (fonteSirene == null || clip == null) return;
+
+        if (tweenFadeSirene.isAlive) tweenFadeSirene.Stop();
+
+        if (fonteSirene.clip != clip || !fonteSirene.isPlaying)
+        {
+            fonteSirene.clip = clip;
+            fonteSirene.loop = true;
+            fonteSirene.volume = 0f;
+            fonteSirene.Play();
+        }
+
+        tweenFadeSirene = Tween.Custom(
+            startValue: fonteSirene.volume,
+            endValue: volumeSFX,
+            duration: 1.2f,
+            onValueChange: v => { if (fonteSirene != null) fonteSirene.volume = v; },
+            Ease.OutQuad,
+            useUnscaledTime: true
+        );
+    }
+
+    public void PararSirene(float duracaoCustomizada = 0.6f)
+    {
+        if (tweenFadeSirene.isAlive) tweenFadeSirene.Stop();
+
+        if (fonteSirene == null || !fonteSirene.isPlaying) return;
+
+        tweenFadeSirene = Tween.Custom(
+            startValue: fonteSirene.volume,
+            endValue: 0f,
+            duration: Mathf.Max(0.05f, duracaoCustomizada),
+            onValueChange: v => { if (fonteSirene != null) fonteSirene.volume = v; },
+            Ease.InQuad,
+            useUnscaledTime: true
+        ).OnComplete(() =>
+        {
+            if (fonteSirene != null)
+            {
+                fonteSirene.Stop();
+                fonteSirene.clip = null;
+            }
+        });
     }
 
     public void TocarMusica(AudioClip novaMusica, float volumeRelativo = 1f, bool loop = true)
@@ -501,6 +579,10 @@ public class AudioManager : MonoBehaviour
     public void DefinirVolumeSFX(float valor)
     {
         volumeSFX = Mathf.Clamp01(valor);
+        if (fonteSirene != null && fonteSirene.isPlaying && !tweenFadeSirene.isAlive)
+        {
+            fonteSirene.volume = volumeSFX;
+        }
         PlayerPrefs.SetFloat(PREF_VOLUME_SFX, volumeSFX);
         PlayerPrefs.Save();
     }
@@ -516,6 +598,7 @@ public class AudioManager : MonoBehaviour
     private void OnDestroy()
     {
         if (tweenFadeMusica.isAlive) tweenFadeMusica.Stop();
+        if (tweenFadeSirene.isAlive) tweenFadeSirene.Stop();
         if (tweenPitchSlowMo.isAlive) tweenPitchSlowMo.Stop();
     }
 }

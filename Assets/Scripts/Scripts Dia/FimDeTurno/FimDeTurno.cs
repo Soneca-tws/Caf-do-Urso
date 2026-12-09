@@ -18,6 +18,8 @@ public class FimDeTurno : MonoBehaviour
     [SerializeField] private DialogueRunner dialogueRunner;
     [SerializeField] private CameraTransition cameraTransition;
     [SerializeField] private Camera cameraPrincipal;
+    [Tooltip("Opcional: arraste aqui se houver um botão Esc local na cena (o botão do PauseManager já é desativado automaticamente).")]
+    [SerializeField] private GameObject botaoEscCena;
 
     [Header("1. Diálogo na Cafeteria (Fim do Expediente)")]
     [Tooltip("Tempo de espera após o último cliente sair antes de começar o diálogo final.")]
@@ -75,6 +77,8 @@ public class FimDeTurno : MonoBehaviour
     private float orthoSizeOriginal;
     private bool cameraInicializada = false;
 
+    public bool SequenciaEmAndamento => sequenciaIniciada;
+
     private void Awake()
     {
         if (dialogueRunner == null)
@@ -127,6 +131,16 @@ public class FimDeTurno : MonoBehaviour
     {
         if (sequenciaIniciada) return;
         sequenciaIniciada = true;
+
+        if (botaoEscCena != null)
+        {
+            botaoEscCena.SetActive(false);
+        }
+
+        if (PauseManager.Instance != null)
+        {
+            PauseManager.Instance.NotificarInicioFimDeTurno();
+        }
 
         if (cameraTransition != null)
         {
