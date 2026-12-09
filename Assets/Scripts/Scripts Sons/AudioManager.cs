@@ -22,9 +22,13 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private List<MusicaPorCena> musicasPorCena = new List<MusicaPorCena>();
     [SerializeField] private float duracaoFadeMusica = 0.8f;
 
+    [Header("Sons de Interface (UI)")]
+    public AudioClip somCliqueBotao;
+    public AudioClip somHoverBotao;
+    public AudioClip somVoltarBotao;
+
     [Header("Biblioteca Rápida de Efeitos (Opcional)")]
     [Tooltip("Arraste aqui quando estiverem prontos; se estiver vazio, nada quebra.")]
-    public AudioClip somCliqueBotao;
     public AudioClip somColetarItem;
     public AudioClip somAbrirPorta;
     public AudioClip somDano;
@@ -46,7 +50,6 @@ public class AudioManager : MonoBehaviour
 
     private readonly Dictionary<AudioSource, float> pitchesOriginaisCena = new Dictionary<AudioSource, float>();
 
-    // Mesma chave já usada no MenuController para manter compatibilidade
     private const string PREF_VOLUME_GERAL = "VolumeGeral";
     private const string PREF_VOLUME_MUSICA = "VolumeMusica";
     private const string PREF_VOLUME_SFX = "VolumeSFX";
@@ -83,7 +86,6 @@ public class AudioManager : MonoBehaviour
 
     private void Start()
     {
-        // Toca a música da cena inicial assim que o jogo abre
         AplicarMusicaDaCena(SceneManager.GetActiveScene().name);
     }
 
@@ -130,14 +132,12 @@ public class AudioManager : MonoBehaviour
 
     public void TocarMusica(AudioClip novaMusica, float volumeRelativo = 1f)
     {
-        // Se ainda não existe clipe atribuído, apenas encerra suavemente o que estava tocando
         if (novaMusica == null)
         {
             PararMusica();
             return;
         }
 
-        // Se a próxima cena usa a mesma música, continua tocando sem reiniciar do zero
         if (musicaAtual == novaMusica && fonteMusica.isPlaying)
         {
             multiplicadorMusicaAtual = volumeRelativo;
@@ -152,7 +152,6 @@ public class AudioManager : MonoBehaviour
 
         if (fonteMusica.isPlaying && fonteMusica.volume > 0.01f)
         {
-            // Faz fade-out da música anterior, troca a faixa e faz fade-in da nova
             tweenFadeMusica = Tween.Custom(
                 startValue: fonteMusica.volume,
                 endValue: 0f,
@@ -325,8 +324,10 @@ public class AudioManager : MonoBehaviour
         Destroy(tempAudio, duracaoReal + 0.1f);
     }
 
-    // Atalhos prontos para ligar em botões e eventos desde já
+    // Atalhos de UI e Gameplay
     public void TocarSomBotao() => TocarSFX(somCliqueBotao, 0.03f);
+    public void TocarSomHover() => TocarSFX(somHoverBotao, 0.04f, 0.8f);
+    public void TocarSomVoltar() => TocarSFX(somVoltarBotao, 0.03f);
     public void TocarSomColeta() => TocarSFX(somColetarItem, 0.08f);
     public void TocarSomPorta() => TocarSFX(somAbrirPorta, 0.05f);
     public void TocarSomDano() => TocarSFX(somDano, 0.08f);

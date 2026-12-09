@@ -394,6 +394,7 @@ GameObject:
   - component: {fileID: 206656932}
   - component: {fileID: 206656931}
   - component: {fileID: 206656930}
+  - component: {fileID: 206656933}
   m_Layer: 5
   m_Name: ButtonEsquemaDia
   m_TagString: Untagged
@@ -503,6 +504,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 206656928}
   m_CullTransparentMesh: 1
+--- !u!114 &206656933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206656928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 0
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &222887306
 GameObject:
   m_ObjectHideFlags: 0
@@ -811,6 +828,7 @@ GameObject:
   - component: {fileID: 367384052}
   - component: {fileID: 367384051}
   - component: {fileID: 367384050}
+  - component: {fileID: 367384053}
   m_Layer: 5
   m_Name: FecharCmJogar
   m_TagString: Untagged
@@ -931,6 +949,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 367384048}
   m_CullTransparentMesh: 1
+--- !u!114 &367384053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 367384048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 1
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &409952044
 GameObject:
   m_ObjectHideFlags: 0
@@ -944,6 +978,7 @@ GameObject:
   - component: {fileID: 409952047}
   - component: {fileID: 409952046}
   - component: {fileID: 409952049}
+  - component: {fileID: 409952050}
   m_Layer: 5
   m_Name: BtnJoga
   m_TagString: Untagged
@@ -1094,6 +1129,22 @@ MonoBehaviour:
   manterAlturaAjustarLargura: 1
   escalaHover: 1.03
   duracaoEscala: 0.1
+--- !u!114 &409952050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409952044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 0
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &455182350
 GameObject:
   m_ObjectHideFlags: 0
@@ -1124,11 +1175,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   musicasPorCena:
-  - nomeCena: 
-    musica: {fileID: 0}
+  - nomeCena: Menu
+    musica: {fileID: 8300000, guid: 8ac8c0147c58c9b439669cefc8ae33bd, type: 3}
     volumeRelativo: 0
   duracaoFadeMusica: 0.8
-  somCliqueBotao: {fileID: 0}
+  somCliqueBotao: {fileID: 8300000, guid: 0a4d6581740ddce408c1071036bc8783, type: 3}
+  somHoverBotao: {fileID: 8300000, guid: fcf80c6846aefba4383b5deac9fd252d, type: 3}
+  somVoltarBotao: {fileID: 8300000, guid: 4640d56f5f922bb4392f67174690e5e1, type: 3}
   somColetarItem: {fileID: 0}
   somAbrirPorta: {fileID: 0}
   somDano: {fileID: 0}
@@ -1162,6 +1215,7 @@ GameObject:
   - component: {fileID: 520304666}
   - component: {fileID: 520304665}
   - component: {fileID: 520304664}
+  - component: {fileID: 520304668}
   m_Layer: 5
   m_Name: FecharOpt
   m_TagString: Untagged
@@ -1282,6 +1336,22 @@ RectTransform:
   m_AnchoredPosition: {x: -431, y: 219}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &520304668
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 520304663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 1
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &550532183
 GameObject:
   m_ObjectHideFlags: 0
@@ -1906,6 +1976,8 @@ GameObject:
   - component: {fileID: 633423797}
   - component: {fileID: 633423796}
   - component: {fileID: 633423799}
+  - component: {fileID: 633423800}
+  - component: {fileID: 633423801}
   m_Layer: 5
   m_Name: BtnSair
   m_TagString: Untagged
@@ -2044,6 +2116,38 @@ MonoBehaviour:
   manterAlturaAjustarLargura: 1
   escalaHover: 1.03
   duracaoEscala: 0.1
+--- !u!114 &633423800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 633423794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 1
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
+--- !u!114 &633423801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 633423794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 0
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &653279843
 GameObject:
   m_ObjectHideFlags: 0
@@ -2343,6 +2447,7 @@ GameObject:
   - component: {fileID: 698938167}
   - component: {fileID: 698938166}
   - component: {fileID: 698938165}
+  - component: {fileID: 698938168}
   m_Layer: 5
   m_Name: ButtonEsquemaNoite
   m_TagString: Untagged
@@ -2452,6 +2557,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 698938163}
   m_CullTransparentMesh: 1
+--- !u!114 &698938168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 698938163}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 0
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &753697623
 GameObject:
   m_ObjectHideFlags: 0
@@ -3831,6 +3952,7 @@ GameObject:
   - component: {fileID: 1144788839}
   - component: {fileID: 1144788838}
   - component: {fileID: 1144788837}
+  - component: {fileID: 1144788841}
   m_Layer: 5
   m_Name: FecharCrdts
   m_TagString: Untagged
@@ -3951,6 +4073,22 @@ RectTransform:
   m_AnchoredPosition: {x: -440, y: 211}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1144788841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144788836}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 1
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &1214810693
 GameObject:
   m_ObjectHideFlags: 0
@@ -4303,6 +4441,7 @@ GameObject:
   - component: {fileID: 1270915151}
   - component: {fileID: 1270915150}
   - component: {fileID: 1270915149}
+  - component: {fileID: 1270915153}
   m_Layer: 5
   m_Name: Comojogar
   m_TagString: Untagged
@@ -4441,6 +4580,22 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1270915147}
   m_CullTransparentMesh: 1
+--- !u!114 &1270915153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1270915147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 0
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &1302032199
 GameObject:
   m_ObjectHideFlags: 0
@@ -5655,6 +5810,7 @@ GameObject:
   - component: {fileID: 1550058428}
   - component: {fileID: 1550058427}
   - component: {fileID: 1550058430}
+  - component: {fileID: 1550058431}
   m_Layer: 5
   m_Name: 'BtnOptions '
   m_TagString: Untagged
@@ -5793,6 +5949,22 @@ MonoBehaviour:
   manterAlturaAjustarLargura: 1
   escalaHover: 1.03
   duracaoEscala: 0.1
+--- !u!114 &1550058431
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1550058425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 0
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &1554361183
 GameObject:
   m_ObjectHideFlags: 0
@@ -5943,6 +6115,7 @@ GameObject:
   - component: {fileID: 1633859262}
   - component: {fileID: 1633859261}
   - component: {fileID: 1633859264}
+  - component: {fileID: 1633859265}
   m_Layer: 5
   m_Name: BtnCreditos
   m_TagString: Untagged
@@ -6081,6 +6254,22 @@ MonoBehaviour:
   manterAlturaAjustarLargura: 1
   escalaHover: 1.03
   duracaoEscala: 0.1
+--- !u!114 &1633859265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1633859259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 0
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
 --- !u!1 &1734876112
 GameObject:
   m_ObjectHideFlags: 0
