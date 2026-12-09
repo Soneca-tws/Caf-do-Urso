@@ -7,6 +7,13 @@ using PrimeTween;
 
 public class FimDeTurno : MonoBehaviour
 {
+    public enum MomentoInicioMusicaFinal
+    {
+        AoIniciarFimDeTurno,
+        NaTelaPreta,
+        AoRevelarClienteFinal
+    }
+
     [Header("Referências do Sistema")]
     [SerializeField] private DialogueRunner dialogueRunner;
     [SerializeField] private CameraTransition cameraTransition;
@@ -48,7 +55,12 @@ public class FimDeTurno : MonoBehaviour
     [SerializeField] private float duracaoFadeObrigado = 0.8f;
     [SerializeField] private string nomeCenaMenu = "Menu";
 
-    [Header("Áudio (Opcional)")]
+    [Header("Áudio")]
+    [Tooltip("Define em qual etapa do encerramento a 'Musica Momento Final' do AudioManager começa a tocar.")]
+    [SerializeField] private MomentoInicioMusicaFinal iniciarMusicaFinalEm = MomentoInicioMusicaFinal.AoRevelarClienteFinal;
+    [Tooltip("Se marcado e a música final só começar no Cliente Final, toca a música de interlúdio durante a tela preta.")]
+    [SerializeField] private bool tocarInterludioNaTelaPreta = true;
+    [Tooltip("Opcional: deixe vazio se a música da cafeteria já estiver no AudioManager.")]
     [SerializeField] private AudioSource musicaCafeteria;
     [SerializeField] private AudioClip somAparicaoClienteFinal;
 
@@ -121,6 +133,11 @@ public class FimDeTurno : MonoBehaviour
             cameraTransition.DefinirTravaPrateleira(true);
         }
 
+        if (iniciarMusicaFinalEm == MomentoInicioMusicaFinal.AoIniciarFimDeTurno && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.TocarMusicaMomentoFinal();
+        }
+
         tweenAtual.Stop();
         tweenAtual = Tween.Delay(Mathf.Max(0f, atrasoInicio), Etapa1_DialogoCafeteria);
     }
@@ -143,6 +160,18 @@ public class FimDeTurno : MonoBehaviour
 
     private void Etapa2_EscurecerParaTelaPreta()
     {
+        if (AudioManager.Instance != null)
+        {
+            if (iniciarMusicaFinalEm == MomentoInicioMusicaFinal.NaTelaPreta)
+            {
+                AudioManager.Instance.TocarMusicaMomentoFinal();
+            }
+            else if (iniciarMusicaFinalEm == MomentoInicioMusicaFinal.AoRevelarClienteFinal && tocarInterludioNaTelaPreta)
+            {
+                AudioManager.Instance.TocarMusicaInterludioFim();
+            }
+        }
+
         if (FadeManager.Instancia != null)
         {
             FadeManager.Instancia.EscurecerCena(Etapa3_DialogoNaTelaPreta);
@@ -187,9 +216,17 @@ public class FimDeTurno : MonoBehaviour
             clienteFinalObjeto.SetActive(true);
         }
 
-        if (somAparicaoClienteFinal != null && cameraPrincipal != null)
+        if (iniciarMusicaFinalEm == MomentoInicioMusicaFinal.AoRevelarClienteFinal && AudioManager.Instance != null)
         {
-            AudioSource.PlayClipAtPoint(somAparicaoClienteFinal, cameraPrincipal.transform.position);
+            AudioManager.Instance.TocarMusicaMomentoFinal();
+        }
+
+        if (somAparicaoClienteFinal != null)
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.TocarSFX(somAparicaoClienteFinal, 0.02f);
+            else if (cameraPrincipal != null)
+                AudioSource.PlayClipAtPoint(somAparicaoClienteFinal, cameraPrincipal.transform.position);
         }
 
         if (FadeManager.Instancia != null)
@@ -400,6 +437,12 @@ public class FimDeTurno : MonoBehaviour
     public void VoltarParaMenu()
     {
         Time.timeScale = 1f;
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PararMusica(0.4f);
+        }
+
         if (!string.IsNullOrWhiteSpace(nomeCenaMenu))
         {
             SceneManager.LoadScene(nomeCenaMenu);

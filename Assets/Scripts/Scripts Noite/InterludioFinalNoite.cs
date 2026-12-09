@@ -39,7 +39,7 @@ public class InterludioFinalNoite : MonoBehaviour
     [SerializeField] private float pausaAntesCarregarCena = 0.6f;
 
     [Header("Áudio (Opcional)")]
-    [Tooltip("AudioSource da música da noite para baixar o volume suavemente no final.")]
+    [Tooltip("Opcional: deixe vazio se já configurou a música da noite no AudioManager.")]
     [SerializeField] private AudioSource musicaNoite;
     [SerializeField] private AudioClip somTransicaoFinal;
 
@@ -78,14 +78,22 @@ public class InterludioFinalNoite : MonoBehaviour
         // 1. Trava controles do jogador, armas, crosshair e inimigos
         BloquearGameplay();
 
-        if (somTransicaoFinal != null && Camera.main != null)
+        if (somTransicaoFinal != null)
         {
-            AudioSource.PlayClipAtPoint(somTransicaoFinal, Camera.main.transform.position);
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.TocarSFX(somTransicaoFinal, 0.02f);
+            else if (Camera.main != null)
+                AudioSource.PlayClipAtPoint(somTransicaoFinal, Camera.main.transform.position);
         }
 
         if (musicaNoite != null && musicaNoite.isPlaying)
         {
             Tween.AudioVolume(musicaNoite, 0f, duracaoEscurecerTela, Ease.OutQuad);
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.TocarMusicaInterludioFim();
         }
 
         // 2. Escurece a tela usando o TelaPreta do FadeManager

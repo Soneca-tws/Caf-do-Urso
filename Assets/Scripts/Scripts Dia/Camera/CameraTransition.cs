@@ -12,6 +12,12 @@ public class CameraTransition : MonoBehaviour
     [Header("Integração de Diálogo")]
     public DialogueRunner runner; 
 
+    [Header("Áudio (Opcional)")]
+    [Tooltip("Se vazio, usa o Som Swoosh Balcao do AudioManager.")]
+    [SerializeField] private AudioClip somSwooshBalcaoCustomizado;
+    [Tooltip("Se vazio, usa o Som Swoosh Mesa do AudioManager.")]
+    [SerializeField] private AudioClip somSwooshMesaCustomizado;
+
     private Coroutine transicaoAtual;
     private bool travarMovimentoPrateleira = false; 
 
@@ -34,25 +40,42 @@ public class CameraTransition : MonoBehaviour
     public void IrParaBalcao()
     {
         if (transicaoAtual != null) StopCoroutine(transicaoAtual);
+        TocarSomTransicao(indoParaBalcao: true, visaoBalcao);
         transicaoAtual = StartCoroutine(MoverCamera(visaoBalcao));
     }
 
     public void IrParaPrateleira()
     {
-        // Se a trava estiver ativa, a câmera recusa a ordem
         if (travarMovimentoPrateleira) return; 
 
         if (transicaoAtual != null) StopCoroutine(transicaoAtual);
+        TocarSomTransicao(indoParaBalcao: false, visaoPrateleira);
         transicaoAtual = StartCoroutine(MoverCamera(visaoPrateleira));
     }
 
-    // Permite travar/destravar a ida para a prateleira durante o interlúdio
+    private void TocarSomTransicao(bool indoParaBalcao, Transform alvo)
+    {
+        if (cameraPrincipal == null || alvo == null || AudioManager.Instance == null) return;
+
+        // Só toca o swoosh se a câmera realmente precisar se deslocar
+        if (Vector3.Distance(cameraPrincipal.position, alvo.position) <= 0.05f &&
+            Quaternion.Angle(cameraPrincipal.rotation, alvo.rotation) <= 1f)
+        {
+            return;
+        }
+
+        AudioClip clipCustom = indoParaBalcao ? somSwooshBalcaoCustomizado : somSwooshMesaCustomizado;
+        if (clipCustom != null)
+            AudioManager.Instance.TocarSFX(clipCustom, 0.04f);
+        else
+            AudioManager.Instance.TocarSomSwooshCamera(indoParaBalcao);
+    }
+
     public void DefinirTravaPrateleira(bool travar)
     {
         travarMovimentoPrateleira = travar;
     }
     
-    // Função pública para o ClienteMovimento ativar a trava
     public void FinalizarExpediente()
     {
         travarMovimentoPrateleira = true;

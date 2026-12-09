@@ -5,32 +5,45 @@ public class AnimacaoCaixaSom : MonoBehaviour
 {
     [Header("Animação com Base Fixa (PrimeTween)")]
     [Tooltip("Quanto o topo da caixa estica para cima (0.06 = 6% da altura).")]
-    [SerializeField] [Range(0.01f, 0.25f)] private float intensidadeEsticar = 0.06f;
-    [Tooltip("Duração de cada subida ou descida (valores menores = batida mais rápida).")]
+    [SerializeField] [Range(0.01f, 0.25f)] private float intensidadeEsticar = 0.08f;
+    [Tooltip("Duração de cada subida ou descida (usado como ritmo reserva se o áudio estiver em Streaming).")]
     [SerializeField] private float duracaoBatida = 0.28f;
     [Tooltip("Atraso inicial em segundos (ex: 0 na caixa esquerda e 0.14 na direita para alternarem no ritmo).")]
     [SerializeField] private float atrasoInicial = 0f;
     [Tooltip("Afina levemente as laterais quando estica para cima, dando efeito elástico de desenho.")]
     [SerializeField] private bool manterVolume = true;
 
-    [Header("Sincronização com Áudio (Opcional)")]
-    [Tooltip("Se preenchido, a animação só roda enquanto este AudioSource estiver tocando.")]
+    [Header("Sincronização com a Música")]
+    [Tooltip("Opcional: se vazio, conecta automaticamente à música do AudioManager.")]
     [SerializeField] private AudioSource fonteAudio;
+    [Tooltip("Reage em tempo real ao volume/batida da música.")]
+    [SerializeField] private bool reagirAoRitmoReal = true;
+    [SerializeField] private float sensibilidadeBatida = 6f;
+    [SerializeField] private float velocidadeReacao = 18f;
 
     private Vector3 posInicialLocal;
     private Vector3 escalaInicial;
     private float offsetBaseLocalY;
     private float fatorVerticalAtual = 1f;
+    private float energiaSuavizada = 0f;
 
     private Tween tweenBatida;
     private Tween tweenRetorno;
-    private bool animando = false;
+    private bool animandoFallback = false;
+    private readonly float[] amostrasAudio = new float[128];
 
     private void Awake()
     {
         posInicialLocal = transform.localPosition;
         escalaInicial = transform.localScale;
         CalcularOffsetDaBase();
+    }
+
+    private AudioSource ObterFonteMusicaAtiva()
+    {
+        if (fonteAudio != null) return fonteAudio;
+        if (AudioManager.Instance != null) return AudioManager.Instance.FonteMusica;
+        return null;
     }
 
     private void CalcularOffsetDaBase()
@@ -42,7 +55,6 @@ public class AnimacaoCaixaSom : MonoBehaviour
             return;
         }
 
-        // Calcula o ponto mais baixo do objeto no mundo (onde ele encosta no chão)
         Bounds boundsTotais = renderers[0].bounds;
         for (int i = 1; i < renderers.Length; i++)
         {
@@ -54,38 +66,73 @@ public class AnimacaoCaixaSom : MonoBehaviour
             ? transform.parent.InverseTransformPoint(pontoBaseMundo)
             : pontoBaseMundo;
 
-        // Distância entre o pivô do objeto e a base encostada no chão
         offsetBaseLocalY = pontoBaseNoPai.y - posInicialLocal.y;
     }
 
     private void OnEnable()
     {
         AplicarDeformacaoComBaseFixa(1f);
-
-        if (fonteAudio == null || fonteAudio.isPlaying)
-        {
-            IniciarAnimacao();
-        }
     }
 
     private void Update()
     {
-        if (fonteAudio == null) return;
+        AudioSource fonteAlvo = ObterFonteMusicaAtiva();
+        bool musicaTocando = fonteAlvo != null && fonteAlvo.isPlaying;
 
-        if (fonteAudio.isPlaying && !animando)
+        if (!musicaTocando)
+        {
+            if (animandoFallback || fatorVerticalAtual > 1.001f)
+            {
+                PararAnimacao();
+            }
+            return;
+        }
+
+        if (reagirAoRitmoReal)
+        {
+            float energiaAtual = CalcularEnergiaAudio(fonteAlvo);
+
+            // Se o AudioClip estiver em "Streaming", GetOutputData retorna 0: ativa o pulso rítmico automático
+            if (energiaAtual <= 0.0001f)
+            {
+                if (!animandoFallback) IniciarAnimacao();
+                return;
+            }
+
+            if (animandoFallback)
+            {
+                animandoFallback = false;
+                PararTweens();
+            }
+
+            float pulsoAlvo = Mathf.Clamp01(energiaAtual * sensibilidadeBatida);
+            energiaSuavizada = Mathf.Lerp(energiaSuavizada, pulsoAlvo, Time.deltaTime * velocidadeReacao);
+            AplicarDeformacaoComBaseFixa(1f + (energiaSuavizada * intensidadeEsticar));
+        }
+        else if (!animandoFallback)
         {
             IniciarAnimacao();
         }
-        else if (!fonteAudio.isPlaying && animando)
+    }
+
+    private float CalcularEnergiaAudio(AudioSource fonte)
+    {
+        fonte.GetOutputData(amostrasAudio, 0);
+        float somaQuadrados = 0f;
+        for (int i = 0; i < amostrasAudio.Length; i++)
         {
-            PararAnimacao();
+            somaQuadrados += amostrasAudio[i] * amostrasAudio[i];
         }
+
+        float rms = Mathf.Sqrt(somaQuadrados / amostrasAudio.Length);
+        float volumeFonte = Mathf.Max(0.05f, fonte.volume);
+        return rms / volumeFonte;
     }
 
     public void IniciarAnimacao()
     {
-        if (animando) return;
-        animando = true;
+        if (animandoFallback) return;
+        animandoFallback = true;
 
         PararTweens();
 
@@ -103,9 +150,8 @@ public class AnimacaoCaixaSom : MonoBehaviour
 
     public void PararAnimacao()
     {
-        if (!animando) return;
-        animando = false;
-
+        animandoFallback = false;
+        energiaSuavizada = 0f;
         PararTweens();
 
         tweenRetorno = Tween.Custom(
@@ -129,7 +175,6 @@ public class AnimacaoCaixaSom : MonoBehaviour
             escalaInicial.z * fatorLateral
         );
 
-        // Compensa a posição Y do pivô na mesma proporção da escala para manter a base imóvel
         float novaPosY = posInicialLocal.y + offsetBaseLocalY * (1f - fatorY);
         transform.localPosition = new Vector3(posInicialLocal.x, novaPosY, posInicialLocal.z);
     }
@@ -142,7 +187,7 @@ public class AnimacaoCaixaSom : MonoBehaviour
 
     private void OnDisable()
     {
-        animando = false;
+        animandoFallback = false;
         PararTweens();
     }
 }

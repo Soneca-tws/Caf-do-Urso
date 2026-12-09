@@ -24,6 +24,14 @@ public struct SpritesPorEstado
     public EstadoNPC estado;
     [Tooltip("Coloque 1 sprite para expressão fixa ou 2+ sprites para animar em loop.")]
     public List<Sprite> sprites;
+
+    [Header("Áudio deste Estado / Sprite")]
+    [Tooltip("Som tocado ao entrar neste estado (ex: sininho/passos no Andando, reação na Raiva/Feliz).")]
+    public AudioClip somDoEstado;
+    [Tooltip("Se marcado, repete o som a cada troca de sprite (ideal para passos ou falas animadas).")]
+    public bool tocarEmCadaFrame;
+    [Range(0f, 1f)]
+    public float volumeSom;
 }
 
 public class NPCVisualController : MonoBehaviour
@@ -63,6 +71,7 @@ public class NPCVisualController : MonoBehaviour
     [SerializeField] private List<SpritesPorEstado> bibliotecaDeEstados = new List<SpritesPorEstado>();
 
     private EstadoNPC estadoAtual;
+    private SpritesPorEstado configEstadoAtual;
     private List<Sprite> spritesAtuais;
     private int frameAtual = 0;
     private float cronometroAnimacao = 0f;
@@ -70,6 +79,7 @@ public class NPCVisualController : MonoBehaviour
     private bool executandoImpactoEmocao = false;
     private bool inicializado = false;
     private bool estadoJaDefinido = false;
+    private bool somInicialPendente = false;
 
     private Transform alvoVisual;
     private Vector3 posicaoBaseVisual;
@@ -111,9 +121,11 @@ public class NPCVisualController : MonoBehaviour
 
     private void Start()
     {
+        // Aplica o visual inicial em silêncio para não tocar áudio durante o interlúdio
         if (!estadoJaDefinido)
         {
-            MudarEstado(estadoInicial);
+            MudarEstado(estadoInicial, tocarSom: false);
+            somInicialPendente = true;
         }
     }
 
@@ -133,6 +145,11 @@ public class NPCVisualController : MonoBehaviour
                 {
                     spriteRenderer.sprite = spritesAtuais[frameAtual];
 
+                    if (configEstadoAtual.tocarEmCadaFrame && configEstadoAtual.somDoEstado != null && !somInicialPendente)
+                    {
+                        TocarSomDoEstadoAtual();
+                    }
+
                     if (impactoAoTrocarFrame && !executandoImpactoEmocao)
                     {
                         DispararImpacto(estadoAtual == EstadoNPC.Raiva);
@@ -144,6 +161,11 @@ public class NPCVisualController : MonoBehaviour
 
     public void MudarEstado(EstadoNPC novoEstado)
     {
+        MudarEstado(novoEstado, tocarSom: true);
+    }
+
+    public void MudarEstado(EstadoNPC novoEstado, bool tocarSom)
+    {
         if (novoEstado == EstadoNPC.ManterAtual) return;
 
         InicializarVisual();
@@ -152,6 +174,12 @@ public class NPCVisualController : MonoBehaviour
         if (estadoAtual == novoEstado && spritesAtuais != null && spritesAtuais.Count > 0)
         {
             animacaoPausada = false;
+
+            if (tocarSom && somInicialPendente)
+            {
+                somInicialPendente = false;
+                TocarSomDoEstadoAtual(ehEntrada: novoEstado == EstadoNPC.Andando);
+            }
             return;
         }
 
@@ -164,13 +192,23 @@ public class NPCVisualController : MonoBehaviour
         if (TentarAplicarEstado(novoEstado))
         {
             AplicarTweenDoEstado(novoEstado);
+            if (tocarSom)
+            {
+                somInicialPendente = false;
+                TocarSomDoEstadoAtual(ehEntrada: novoEstado == EstadoNPC.Andando);
+            }
             return;
         }
 
-        // Se o estado Saindo ainda não tiver sprites configurados neste NPC, usa Andando como reserva
+        // Se o estado Saindo não tiver sprites próprios, reutiliza Andando sem tocar o som de entrada
         if (novoEstado == EstadoNPC.Saindo && TentarAplicarEstado(EstadoNPC.Andando))
         {
             AplicarTweenDoEstado(EstadoNPC.Andando);
+            if (tocarSom)
+            {
+                somInicialPendente = false;
+                TocarSomDoEstadoAtual(ehEntrada: false);
+            }
             return;
         }
 
@@ -182,6 +220,28 @@ public class NPCVisualController : MonoBehaviour
         if (novoEstado != EstadoNPC.Falando && TentarAplicarEstado(EstadoNPC.Falando))
         {
             AplicarTweenDoEstado(EstadoNPC.Falando);
+            if (tocarSom)
+            {
+                somInicialPendente = false;
+                TocarSomDoEstadoAtual(ehEntrada: false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Chame este método no ClienteMovimento no exato momento em que o cliente começar a andar após o interlúdio.
+    /// </summary>
+    public void TocarSomDeEntrada()
+    {
+        somInicialPendente = false;
+
+        if (estadoAtual == EstadoNPC.Andando)
+        {
+            TocarSomDoEstadoAtual(ehEntrada: true);
+        }
+        else
+        {
+            MudarEstado(EstadoNPC.Andando, tocarSom: true);
         }
     }
 
@@ -196,6 +256,7 @@ public class NPCVisualController : MonoBehaviour
                 if (lista != null && lista.Count > 0 && lista[0] != null)
                 {
                     estadoAtual = estadoAlvo;
+                    configEstadoAtual = bibliotecaDeEstados[i];
                     spritesAtuais = lista;
                     frameAtual = 0;
                     cronometroAnimacao = 0f;
@@ -207,6 +268,21 @@ public class NPCVisualController : MonoBehaviour
         }
 
         return false;
+    }
+
+    private void TocarSomDoEstadoAtual(bool ehEntrada = false)
+    {
+        if (AudioManager.Instance == null) return;
+
+        if (configEstadoAtual.somDoEstado != null)
+        {
+            float vol = configEstadoAtual.volumeSom > 0f ? configEstadoAtual.volumeSom : 1f;
+            AudioManager.Instance.TocarSFX(configEstadoAtual.somDoEstado, 0.05f, vol);
+        }
+        else if (ehEntrada && estadoAtual == EstadoNPC.Andando)
+        {
+            AudioManager.Instance.TocarSomEntradaCliente();
+        }
     }
 
     private void AplicarTweenDoEstado(EstadoNPC estado)

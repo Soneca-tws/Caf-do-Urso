@@ -41,6 +41,15 @@ public class PlayerMovement : MonoBehaviour
     private RaycastHit slopeHit;
     private bool exitingSlope;
 
+    [Header("Áudio de Movimento (Opcional - se vazio, usa o AudioManager)")]
+    [SerializeField] private AudioClip somDeslizarCustomizado;
+    [SerializeField] private AudioClip somPassoCustomizado;
+    [SerializeField] private AudioClip somPassoCustomizado2;
+    [Tooltip("Se marcado, o som de passos toca apenas quando segurar Shift (Dash).")]
+    [SerializeField] private bool passosApenasNoDash = false;
+    [SerializeField] private float intervaloPassoNormal = 0.42f;
+    [SerializeField] private float intervaloPassoDash = 0.28f;
+
     public Transform orientation;
 
     float horizontalInput;
@@ -49,10 +58,13 @@ public class PlayerMovement : MonoBehaviour
     Vector3 moveDirection;
     Rigidbody rb;
 
+    private MovementState estadoAnterior;
+    private float cronometroPassos = 0.12f;
+
     // ==========================================
     // ESTADO DE AGARRÃO / EXECUÇÃO
     // ==========================================
-    public bool isGrabbing; // Trava o jogador no lugar
+    public bool isGrabbing;
 
     public MovementState state;
 
@@ -62,7 +74,7 @@ public class PlayerMovement : MonoBehaviour
         dashing,
         sliding,
         air,
-        grabbing // Novo estado para pausar o jogador
+        grabbing
     }
 
     private void Start()
@@ -72,6 +84,7 @@ public class PlayerMovement : MonoBehaviour
 
         readyToJump = true;
         startYScale = transform.localScale.y;
+        estadoAnterior = state;
     }
 
     private void Update()
@@ -81,6 +94,7 @@ public class PlayerMovement : MonoBehaviour
         MyInput();
         SpeedControl();
         StateHandler();
+        AtualizarAudioMovimento();
         AtualizarAnimacaoMaos();
 
         if (grounded)
@@ -98,6 +112,58 @@ public class PlayerMovement : MonoBehaviour
         MovePlayer();
     }
 
+    private void AtualizarAudioMovimento()
+    {
+        // 1. Dispara som de deslizar no momento em que entra no estado sliding
+        if (state == MovementState.sliding && estadoAnterior != MovementState.sliding)
+        {
+            if (AudioManager.Instance != null)
+            {
+                if (somDeslizarCustomizado != null)
+                    AudioManager.Instance.TocarSFX(somDeslizarCustomizado, 0.05f);
+                else
+                    AudioManager.Instance.TocarSomDeslizar();
+            }
+        }
+        estadoAnterior = state;
+
+        // 2. Passos ao correr/andar no chão
+        bool temInputMovimento = Mathf.Abs(horizontalInput) > 0.01f || Mathf.Abs(verticalInput) > 0.01f;
+        bool podeTocarPassos = grounded
+            && !isGrabbing
+            && temInputMovimento
+            && (state == MovementState.dashing || (!passosApenasNoDash && state == MovementState.walking));
+
+        if (!podeTocarPassos)
+        {
+            cronometroPassos = 0.12f;
+            return;
+        }
+
+        cronometroPassos -= Time.deltaTime;
+        if (cronometroPassos <= 0f)
+        {
+            bool estaDashing = state == MovementState.dashing;
+            cronometroPassos = estaDashing ? intervaloPassoDash : intervaloPassoNormal;
+
+            if (AudioManager.Instance != null)
+            {
+                AudioClip clipPassoCustom = EscolherVariacaoCustomizada(somPassoCustomizado, somPassoCustomizado2);
+                if (clipPassoCustom != null)
+                    AudioManager.Instance.TocarSFX(clipPassoCustom, 0.08f, estaDashing ? 1f : 0.78f);
+                else
+                    AudioManager.Instance.TocarSomPassoCorrer(estaDashing);
+            }
+        }
+    }
+
+    private AudioClip EscolherVariacaoCustomizada(AudioClip clip1, AudioClip clip2)
+    {
+        if (clip1 != null && clip2 != null)
+            return Random.value < 0.5f ? clip1 : clip2;
+        return clip1 != null ? clip1 : clip2;
+    }
+
     private void AtualizarAnimacaoMaos()
     {
         if (MaosUIManager.Instancia == null) return;
@@ -112,7 +178,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void MyInput()
     {
-        // Se estiver executando um inimigo, ignora TODOS os botões e zera a intenção de movimento
         if (isGrabbing)
         {
             horizontalInput = 0f;
@@ -158,7 +223,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void StateHandler()
     {
-        // Força o estado de grabbing e zera a velocidade alvo
         if (isGrabbing)
         {
             state = MovementState.grabbing;
@@ -199,7 +263,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void MovePlayer()
     {
-        // Se estiver agarrando, não aplica nenhuma força
         if (isGrabbing) return;
 
         moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
@@ -278,15 +341,11 @@ public class PlayerMovement : MonoBehaviour
         exitingSlope = false;
     }
 
-    // ==========================================
-    // FUNÇÕES PARA CONTROLAR O CONGELAMENTO
-    // ==========================================
     public void FreezePlayerForGrab(float duration)
     {
         CancelInvoke(nameof(UnfreezePlayer));
         isGrabbing = true;
 
-        // Breca o personagem na hora, ignorando inércia!
         rb.linearVelocity = Vector3.zero;
 
         if (MaosUIManager.Instancia != null)
@@ -295,7 +354,6 @@ public class PlayerMovement : MonoBehaviour
             MaosUIManager.Instancia.TocarGrab(segurarNoFinal: true);
         }
 
-        // Descongela automaticamente após o tempo
         Invoke(nameof(UnfreezePlayer), duration);
     }
 
@@ -308,7 +366,6 @@ public class PlayerMovement : MonoBehaviour
             MaosUIManager.Instancia.FinalizarGrab();
         }
     }
-    // ==========================================
 
     private void OnDisable()
     {

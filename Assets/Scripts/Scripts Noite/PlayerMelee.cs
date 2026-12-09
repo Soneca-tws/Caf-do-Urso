@@ -31,6 +31,12 @@ public class PlayerMelee : MonoBehaviour
     [Header("Empurrão (Opcional)")]
     [SerializeField] private float forcaEmpurrao = 8f;
 
+    [Header("Áudio do Bastão (Opcional - se vazio, usa o AudioManager)")]
+    [SerializeField] private AudioClip somBastaoNoAr;
+    [SerializeField] private AudioClip somBastaoNoAr2;
+    [SerializeField] private AudioClip somBastaoNoInimigo;
+    [SerializeField] private AudioClip somBastaoRefletindo;
+
     private bool prontoParaAtacar = true;
     private PlayerMovement playerMovement;
     private Tween tweenImpacto;
@@ -64,6 +70,15 @@ public class PlayerMelee : MonoBehaviour
     {
         prontoParaAtacar = false;
 
+        if (AudioManager.Instance != null)
+        {
+            AudioClip clipCustom = EscolherVariacaoCustomizada(somBastaoNoAr, somBastaoNoAr2);
+            if (clipCustom != null)
+                AudioManager.Instance.TocarSFX(clipCustom, 0.06f);
+            else
+                AudioManager.Instance.TocarSomBastaoNoAr();
+        }
+
         MaosUIManager gerenciadorMaos = maosUI != null ? maosUI : MaosUIManager.Instancia;
         if (gerenciadorMaos != null)
         {
@@ -83,11 +98,17 @@ public class PlayerMelee : MonoBehaviour
         Invoke(nameof(ResetarMelee), cooldownMelee);
     }
 
+    private AudioClip EscolherVariacaoCustomizada(AudioClip clip1, AudioClip clip2)
+    {
+        if (clip1 != null && clip2 != null)
+            return Random.value < 0.5f ? clip1 : clip2;
+        return clip1 != null ? clip1 : clip2;
+    }
+
     private void AplicarGolpeMelee()
     {
         if (cam == null) return;
 
-        // Calcula o ponto exato para onde a mira está apontando para o projétil voltar na direção do alvo
         Vector3 pontoMira = cam.position + cam.forward * 100f;
         if (Physics.Raycast(cam.position, cam.forward, out RaycastHit miraHit, 100f, camadasAtingiveis, QueryTriggerInteraction.Ignore))
         {
@@ -97,7 +118,6 @@ public class PlayerMelee : MonoBehaviour
             }
         }
 
-        // QueryTriggerInteraction.Collide é obrigatório para detectar projéteis com Collider IsTrigger
         RaycastHit[] hits = Physics.SphereCastAll(
             cam.position,
             raioGolpe,
@@ -109,6 +129,7 @@ public class PlayerMelee : MonoBehaviour
 
         HashSet<GameObject> alvosJaAtingidos = new HashSet<GameObject>();
         bool defletiuAlgum = false;
+        bool acertouInimigo = false;
 
         for (int i = 0; i < hits.Length; i++)
         {
@@ -123,7 +144,6 @@ public class PlayerMelee : MonoBehaviour
                 continue;
             }
 
-            // Ignora outros triggers que não sejam projéteis
             if (hit.collider.isTrigger) continue;
 
             // 2. Dano em inimigos
@@ -131,6 +151,7 @@ public class PlayerMelee : MonoBehaviour
             if (enemy != null && !alvosJaAtingidos.Contains(enemy.gameObject))
             {
                 alvosJaAtingidos.Add(enemy.gameObject);
+                acertouInimigo = true;
                 enemy.TakeDamage((int)danoMelee);
 
                 Rigidbody rbInimigo = enemy.GetComponent<Rigidbody>();
@@ -150,8 +171,24 @@ public class PlayerMelee : MonoBehaviour
             }
         }
 
+        if (acertouInimigo && AudioManager.Instance != null)
+        {
+            if (somBastaoNoInimigo != null)
+                AudioManager.Instance.TocarSFX(somBastaoNoInimigo, 0.06f);
+            else
+                AudioManager.Instance.TocarSomBastaoNoInimigo();
+        }
+
         if (defletiuAlgum)
         {
+            if (AudioManager.Instance != null)
+            {
+                if (somBastaoRefletindo != null)
+                    AudioManager.Instance.TocarSFX(somBastaoRefletindo, 0.04f);
+                else
+                    AudioManager.Instance.TocarSomBastaoRefletindoTiro();
+            }
+
             aoDefletirProjetil?.Invoke();
         }
     }
@@ -172,7 +209,6 @@ public class PlayerMelee : MonoBehaviour
             return true;
         }
 
-        // Fallback caso o projétil use apenas Tag + Rigidbody
         if (!string.IsNullOrEmpty(tagProjetilInimigo) && colisor.CompareTag(tagProjetilInimigo))
         {
             Rigidbody rbProjetil = colisor.attachedRigidbody;

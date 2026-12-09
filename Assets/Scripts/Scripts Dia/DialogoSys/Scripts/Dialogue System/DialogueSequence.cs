@@ -10,8 +10,10 @@ public struct DialogueLine
     [TextArea(3, 10)] public string text;
     public string[] tags;
 
-    [Header("Estado do Personagem")]
+    [Header("Estado e Áudio do Personagem")]
     public EstadoNPC estadoDoNPC;
+    [Tooltip("Som opcional tocado exatamente quando esta fala começa.")]
+    public AudioClip somDaLinha;
 }
 
 [CreateAssetMenu(fileName = "NewDialogue", menuName = "Dialogue/Sequence")]

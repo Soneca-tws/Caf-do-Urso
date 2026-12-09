@@ -58,10 +58,12 @@ public class IntroTurnoNoite : MonoBehaviour
     [SerializeField] private bool pausarInimigosDuranteIntro = true;
 
     [Header("Áudio")]
-    [Tooltip("AudioSource com a música do turno da noite (deixe Play On Awake desmarcado).")]
+    [Tooltip("Opcional: deixe vazio se já configurou a música da noite no AudioManager.")]
     [SerializeField] private AudioSource musicaNoite;
     [Tooltip("Som opcional ao colocar a máscara no rosto.")]
     [SerializeField] private AudioClip somVestirMascara;
+    [Tooltip("Som de impacto ao surgir cada texto vermelho (se vazio, usa o Som Impacto Texto Intro do AudioManager).")]
+    [SerializeField] private AudioClip somImpactoTextoVermelho;
 
     [Header("Animação da Máscara (PrimeTween)")]
     [SerializeField] private float duracaoFadeInInicial = 1.0f;
@@ -146,7 +148,6 @@ public class IntroTurnoNoite : MonoBehaviour
 
     private static void AoCarregarCena(Scene cena, LoadSceneMode modo)
     {
-        // Se foi para outra cena (ex: Menu Principal ou Turno do Dia), limpa o registro para tocar de novo numa futura partida
         if (!string.IsNullOrEmpty(cenaComIntroConcluida) && cena.name != cenaComIntroConcluida)
         {
             cenaComIntroConcluida = string.Empty;
@@ -180,6 +181,26 @@ public class IntroTurnoNoite : MonoBehaviour
         }
     }
 
+    private void IniciarMusicaDaFase()
+    {
+        if (musicaNoite != null)
+        {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PararMusica(0.15f);
+            }
+
+            if (!musicaNoite.isPlaying)
+            {
+                musicaNoite.Play();
+            }
+        }
+        else if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.RetomarMusicaDaCenaAtual();
+        }
+    }
+
     private IEnumerator IniciarDiretoAposRespawn()
     {
         Time.timeScale = 1f;
@@ -207,11 +228,7 @@ public class IntroTurnoNoite : MonoBehaviour
             overlayVinhetaMascara.color = cVinheta;
         }
 
-        if (musicaNoite != null && !musicaNoite.isPlaying)
-        {
-            musicaNoite.Play();
-        }
-
+        IniciarMusicaDaFase();
         DefinirEstadoGameplay(ativo: true);
 
         CanvasGroup painelPreto = fadeManager != null ? fadeManager.fadePanel : null;
@@ -256,8 +273,9 @@ public class IntroTurnoNoite : MonoBehaviour
 
     private IEnumerator ExecutarSequenciaIntro()
     {
-        // 1. Trava movimentação, câmera, armas, crosshair e inimigos
+        // 1. Trava movimentação, câmera, armas, crosshair e inimigos, e inicia a música da fase direto
         DefinirEstadoGameplay(ativo: false);
+        IniciarMusicaDaFase();
 
         MaosUIManager gerenciadorMaos = ObterMaosUIManager();
         if (gerenciadorMaos != null)
@@ -350,9 +368,12 @@ public class IntroTurnoNoite : MonoBehaviour
         }
 
         // 6. Corta para a tela preta quando a máscara cobre o rosto
-        if (somVestirMascara != null && cameraJogador != null)
+        if (somVestirMascara != null)
         {
-            AudioSource.PlayClipAtPoint(somVestirMascara, cameraJogador.transform.position);
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.TocarSFX(somVestirMascara, 0.03f);
+            else if (cameraJogador != null)
+                AudioSource.PlayClipAtPoint(somVestirMascara, cameraJogador.transform.position);
         }
 
         if (painelPreto != null)
@@ -366,7 +387,7 @@ public class IntroTurnoNoite : MonoBehaviour
             gerenciadorMaos.OcultarMascaraIntro();
         }
 
-        // 7. Exibe os textos em vermelho com onda rápida nas letras na tela preta
+        // 7. Exibe os textos em vermelho com impacto sonoro e onda rápida nas letras na tela preta
         if (textoVermelho != null && frasesVermelhas.Count > 0)
         {
             textoVermelho.gameObject.SetActive(true);
@@ -377,6 +398,14 @@ public class IntroTurnoNoite : MonoBehaviour
                 textoVermelho.ForceMeshUpdate();
                 textoVermelho.rectTransform.localScale = Vector3.one;
                 textoVermelho.rectTransform.localEulerAngles = Vector3.zero;
+
+                if (AudioManager.Instance != null)
+                {
+                    if (somImpactoTextoVermelho != null)
+                        AudioManager.Instance.TocarSFX(somImpactoTextoVermelho, 0.03f);
+                    else
+                        AudioManager.Instance.TocarSomImpactoTextoIntro();
+                }
 
                 Tween.PunchScale(textoVermelho.rectTransform, new Vector3(0.22f, 0.22f, 0f), 0.25f, frequency: 10);
 
@@ -406,18 +435,13 @@ public class IntroTurnoNoite : MonoBehaviour
         // Marca a intro desta cena como concluída para que o respawn pule direto para o gameplay
         cenaComIntroConcluida = SceneManager.GetActiveScene().name;
 
-        // 8. Ativa o efeito de vinheta na tela, dispara a música e libera o jogador, armas e crosshair
+        // 8. Ativa o efeito de vinheta na tela e libera o jogador, armas e crosshair
         if (overlayVinhetaMascara != null)
         {
             overlayVinhetaMascara.gameObject.SetActive(true);
             Color cVinheta = overlayVinhetaMascara.color;
             cVinheta.a = opacidadeVinheta;
             overlayVinhetaMascara.color = cVinheta;
-        }
-
-        if (musicaNoite != null && !musicaNoite.isPlaying)
-        {
-            musicaNoite.Play();
         }
 
         DefinirEstadoGameplay(ativo: true);

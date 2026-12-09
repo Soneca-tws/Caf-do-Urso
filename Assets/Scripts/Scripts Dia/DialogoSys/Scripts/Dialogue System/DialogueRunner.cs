@@ -12,6 +12,8 @@ public class DialogueRunner : MonoBehaviour
     private bool isPlaying;
     private bool isSingleLineMode;
 
+    public bool IsPlaying => isPlaying;
+
     public void StartDialogue(DialogueSequence sequence)
     {
         currentSequence = sequence;

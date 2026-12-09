@@ -1155,6 +1155,8 @@ GameObject:
   m_Component:
   - component: {fileID: 455182352}
   - component: {fileID: 455182351}
+  - component: {fileID: 455182354}
+  - component: {fileID: 455182353}
   m_Layer: 0
   m_Name: AudioManager
   m_TagString: Untagged
@@ -1177,11 +1179,30 @@ MonoBehaviour:
   musicasPorCena:
   - nomeCena: Menu
     musica: {fileID: 8300000, guid: 8ac8c0147c58c9b439669cefc8ae33bd, type: 3}
-    volumeRelativo: 0
+    volumeRelativo: 0.579
+  - nomeCena: Dia
+    musica: {fileID: 8300000, guid: 1da58fbc9cd04894f9de78203a3d1f95, type: 3}
+    volumeRelativo: 0.497
+  - nomeCena: "Caf\xE9 do Urso Project"
+    musica: {fileID: 8300000, guid: add4dcbae65a0b5468e09093d8b502ce, type: 3}
+    volumeRelativo: 0.675
+  - nomeCena: Dia2
+    musica: {fileID: 8300000, guid: 283d2d82ffc745b4899b0f1133dd49e4, type: 3}
+    volumeRelativo: 0.589
   duracaoFadeMusica: 0.8
+  musicaInterludioInicioDia: {fileID: 8300000, guid: 0bf7f359d1bcbd048b2fdd769926a866, type: 3}
+  musicaInterludioFimDia: {fileID: 8300000, guid: 0bf7f359d1bcbd048b2fdd769926a866, type: 3}
+  musicaMomentoFinal: {fileID: 8300000, guid: add4dcbae65a0b5468e09093d8b502ce, type: 3}
   somCliqueBotao: {fileID: 8300000, guid: 0a4d6581740ddce408c1071036bc8783, type: 3}
   somHoverBotao: {fileID: 8300000, guid: fcf80c6846aefba4383b5deac9fd252d, type: 3}
   somVoltarBotao: {fileID: 8300000, guid: 4640d56f5f922bb4392f67174690e5e1, type: 3}
+  somEntradaCliente: {fileID: 8300000, guid: e0a67ac60508c624287eea428894d8c1, type: 3}
+  somHoverItem: {fileID: 8300000, guid: fcf80c6846aefba4383b5deac9fd252d, type: 3}
+  somSelecionarItem: {fileID: 8300000, guid: 09c1816f7c2050f4a80bd35afb7c8350, type: 3}
+  somCancelarItem: {fileID: 8300000, guid: 4640d56f5f922bb4392f67174690e5e1, type: 3}
+  somSwooshBalcao: {fileID: 0}
+  somSwooshMesa: {fileID: 0}
+  somPularDialogo: {fileID: 8300000, guid: 73af3c7a353cd52408c04dc3103e85d1, type: 3}
   somColetarItem: {fileID: 0}
   somAbrirPorta: {fileID: 0}
   somDano: {fileID: 0}
@@ -1203,6 +1224,66 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &455182353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 455182350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbbbc79ee1bf6e24b864f3ef8390bb9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomBotaoUI
+  tipoClique: 0
+  tocarSomHover: 1
+  clipCliqueCustomizado: {fileID: 0}
+  clipHoverCustomizado: {fileID: 0}
+--- !u!114 &455182354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 455182350}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 0}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &520304663
 GameObject:
   m_ObjectHideFlags: 0
