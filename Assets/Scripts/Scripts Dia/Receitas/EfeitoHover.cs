@@ -16,6 +16,10 @@ public class EfeitoHover : MonoBehaviour
     [SerializeField] private float anguloBalancoSelecao = 7f;
     [SerializeField] private float duracaoSelecao = 0.28f;
 
+    [Header("Áudio (Opcional)")]
+    [Tooltip("Se vazio, usa automaticamente o Som Hover Item do AudioManager.")]
+    [SerializeField] private AudioClip somHoverCustomizado;
+
     private Vector3 escalaOriginal;
     private Quaternion rotacaoOriginal;
     private bool mouseEmCima = false;
@@ -37,6 +41,14 @@ public class EfeitoHover : MonoBehaviour
     {
         mouseEmCima = true;
         PararTweensHover();
+
+        if (AudioManager.Instance != null)
+        {
+            if (somHoverCustomizado != null)
+                AudioManager.Instance.TocarSFX(somHoverCustomizado, 0.05f, 0.85f);
+            else
+                AudioManager.Instance.TocarSomHoverItem();
+        }
 
         tweenEscala = Tween.Scale(transform, escalaOriginal * aumentoTamanho, duracaoTransicao, Ease.OutBack);
 
@@ -75,7 +87,6 @@ public class EfeitoHover : MonoBehaviour
         if (tweenSelecaoEscala.isAlive) tweenSelecaoEscala.Stop();
         if (tweenSelecaoRotacao.isAlive) tweenSelecaoRotacao.Stop();
 
-        // Garante a escala base exata (hover ou normal) antes de aplicar o pulso
         if (tweenEscala.isAlive) tweenEscala.Stop();
         transform.localScale = mouseEmCima ? escalaOriginal * aumentoTamanho : escalaOriginal;
 
@@ -85,7 +96,6 @@ public class EfeitoHover : MonoBehaviour
             duracaoSelecao
         );
 
-        // Se o item não estiver girando (ex: máquina de café), dá um leve balanço lateral
         if (!tweenGiro.isAlive)
         {
             tweenSelecaoRotacao = Tween.ShakeLocalRotation(

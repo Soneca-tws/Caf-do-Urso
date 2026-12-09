@@ -15,9 +15,14 @@ public class ClienteMovimento : MonoBehaviour
     public DialogueRunner runner;
     public NPCVisualController visualController;
 
+    [Header("Áudio (Opcional)")]
+    [Tooltip("Se vazio, usa o som do estado 'Andando' no NPCVisualController ou o Som Entrada Cliente do AudioManager.")]
+    [SerializeField] private AudioClip somEntradaCustomizado;
+
     private bool chegouNoBalcao = false;
     private bool indoEmbora = false;
     private bool jaPegouCafe = false;
+    private bool somEntradaTocado = false;
 
     private void Awake()
     {
@@ -48,6 +53,7 @@ public class ClienteMovimento : MonoBehaviour
         chegouNoBalcao = false;
         indoEmbora = false;
         jaPegouCafe = false;
+        somEntradaTocado = false;
 
         if (visualController == null)
             visualController = GetComponentInChildren<NPCVisualController>(true);
@@ -55,8 +61,9 @@ public class ClienteMovimento : MonoBehaviour
         if (pontoPorta != null)
             transform.position = pontoPorta.position;
 
+        // Prepara a animação de andar sem tocar o som ainda (o som toca quando o movimento começar no Update)
         if (visualController != null)
-            visualController.MudarEstado(EstadoNPC.Andando);
+            visualController.MudarEstado(EstadoNPC.Andando, tocarSom: false);
 
         if (runner != null)
             runner.OnDialogueEnded += IniciarSaida;
@@ -72,6 +79,12 @@ public class ClienteMovimento : MonoBehaviour
     {
         if (!chegouNoBalcao && !indoEmbora && pontoBalcao != null)
         {
+            if (!somEntradaTocado && Time.deltaTime > 0f)
+            {
+                somEntradaTocado = true;
+                DispararSomEntrada();
+            }
+
             transform.position = Vector3.MoveTowards(transform.position, pontoBalcao.position, velocidade * Time.deltaTime);
 
             if (Vector3.Distance(transform.position, pontoBalcao.position) < 0.5f)
@@ -110,6 +123,22 @@ public class ClienteMovimento : MonoBehaviour
 
                 gameObject.SetActive(false);
             }
+        }
+    }
+
+    private void DispararSomEntrada()
+    {
+        if (somEntradaCustomizado != null && AudioManager.Instance != null)
+        {
+            AudioManager.Instance.TocarSFX(somEntradaCustomizado, 0.04f);
+        }
+        else if (visualController != null)
+        {
+            visualController.TocarSomDeEntrada();
+        }
+        else if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.TocarSomEntradaCliente();
         }
     }
 

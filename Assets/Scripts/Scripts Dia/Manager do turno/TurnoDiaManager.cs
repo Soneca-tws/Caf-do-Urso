@@ -72,6 +72,11 @@ public class TurnoDiaManager : MonoBehaviour
 
         if (dialogoInterludio != null && dialogueRunner != null)
         {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.TocarMusicaInterludioInicio();
+            }
+
             if (FadeManager.Instancia != null)
             {
                 FadeManager.Instancia.IniciarImagemInterludio(atrasoImagemInterludioInicial);
@@ -108,6 +113,11 @@ public class TurnoDiaManager : MonoBehaviour
         if (FadeManager.Instancia != null)
         {
             FadeManager.Instancia.RevelarCena();
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.RetomarMusicaDaCenaAtual();
         }
 
         tweenEspera.Stop();
@@ -164,7 +174,7 @@ public class TurnoDiaManager : MonoBehaviour
 
     private void EncerrarAtendimentoDoDia()
     {
-        // Se existir FimDeTurno na cena (Dia 2), executa o encerramento final do jogo
+        // Se existir FimDeTurno na cena (Dia 2), o próprio FimDeTurno controla a música final
         FimDeTurno fimDeTurno = FindAnyObjectByType<FimDeTurno>();
         if (fimDeTurno != null)
         {
@@ -182,6 +192,11 @@ public class TurnoDiaManager : MonoBehaviour
             tweenEspera.Stop();
             tweenEspera = Tween.Delay(Mathf.Max(0f, atrasoInicioInterludioFinal), () =>
             {
+                if (AudioManager.Instance != null)
+                {
+                    AudioManager.Instance.TocarMusicaInterludioFim();
+                }
+
                 if (FadeManager.Instancia != null)
                 {
                     FadeManager.Instancia.EscurecerCena(IniciarInterludioFinal);

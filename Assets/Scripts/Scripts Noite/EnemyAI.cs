@@ -36,6 +36,12 @@ public class EnemyAI : MonoBehaviour
     public float timeBetweenAttacks = 4f;
     public GameObject projectile;
 
+    [Header("Áudio (Opcional - se vazio, usa os sons do AudioManager)")]
+    [SerializeField] private AudioClip somTiroCustomizado;
+    [SerializeField] [Range(0f, 1f)] private float volumeTiro = 1f;
+    [SerializeField] private AudioClip somMorteCustomizado;
+    [SerializeField] [Range(0f, 1f)] private float volumeMorte = 1f;
+
     private bool alreadyAttacked;
     private bool hasSpottedPlayer;
     private float reactionTimer;
@@ -80,7 +86,6 @@ public class EnemyAI : MonoBehaviour
         playerInSightRange = inSightSphere && canSeePlayer;
         playerInAttackRange = inAttackSphere && canSeePlayer;
 
-        // Controla o delay de reação assim que o inimigo percebe ou perde o player de vista
         if (playerInSightRange || playerInAttackRange)
         {
             if (!hasSpottedPlayer)
@@ -242,7 +247,6 @@ public class EnemyAI : MonoBehaviour
         agent.SetDestination(transform.position);
         transform.LookAt(new Vector3(player.position.x, transform.position.y, player.position.z));
 
-        // Só dispara depois que o delay inicial de percepção zerar e fora do cooldown entre tiros
         if (!alreadyAttacked && reactionTimer <= 0f)
         {
             GameObject bullet = GetProjectileFromPool();
@@ -262,6 +266,14 @@ public class EnemyAI : MonoBehaviour
             Vector3 aimDirection = (aimTarget - spawnPosition).normalized;
 
             rb.AddForce(aimDirection * 32f, ForceMode.Impulse);
+
+            if (AudioManager.Instance != null)
+            {
+                if (somTiroCustomizado != null)
+                    AudioManager.Instance.TocarSFXNoLocal(somTiroCustomizado, spawnPosition, volumeTiro, 0.06f);
+                else
+                    AudioManager.Instance.TocarSomTiroInimigo(spawnPosition);
+            }
 
             alreadyAttacked = true;
             Invoke(nameof(ResetAttack), timeBetweenAttacks);
@@ -291,9 +303,19 @@ public class EnemyAI : MonoBehaviour
 
     private void Die()
     {
+        if (isDead) return;
+
         isDead = true;
         currentState = "Dead";
         CancelInvoke(nameof(ResetAttack));
+
+        if (AudioManager.Instance != null)
+        {
+            if (somMorteCustomizado != null)
+                AudioManager.Instance.TocarSFXNoLocal(somMorteCustomizado, transform.position, volumeMorte, 0.06f);
+            else
+                AudioManager.Instance.TocarSomMorteInimigo(transform.position);
+        }
 
         if (visualController != null)
             visualController.DefinirEstadoBase(EstadoInimigo.Morto);

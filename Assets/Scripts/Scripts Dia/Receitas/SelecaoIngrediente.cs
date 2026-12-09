@@ -20,6 +20,12 @@ public class SelecaoIngrediente : MonoBehaviour
     [TextArea(2, 4)]
     public string descricaoIngrediente;
 
+    [Header("Áudio (Opcional)")]
+    [Tooltip("Se vazio, usa o Som Selecionar Item do AudioManager.")]
+    [SerializeField] private AudioClip somSelecionarCustomizado;
+    [Tooltip("Se vazio, usa o Som Cancelar Item do AudioManager.")]
+    [SerializeField] private AudioClip somCancelarCustomizado;
+
     private bool selecionado = false;
     private Vector3 posicaoOriginal;
     private Tween tweenPosicao;
@@ -46,6 +52,14 @@ public class SelecaoIngrediente : MonoBehaviour
 
             selecionado = true;
 
+            if (AudioManager.Instance != null)
+            {
+                if (somSelecionarCustomizado != null)
+                    AudioManager.Instance.TocarSFX(somSelecionarCustomizado, 0.04f);
+                else
+                    AudioManager.Instance.TocarSomSelecionarItem();
+            }
+
             if (efeitoHover != null)
             {
                 efeitoHover.AnimarSelecao();
@@ -70,6 +84,15 @@ public class SelecaoIngrediente : MonoBehaviour
         else
         {
             ReceitaManager.Instancia.Remover(nomeIngrediente, this);
+
+            if (AudioManager.Instance != null)
+            {
+                if (somCancelarCustomizado != null)
+                    AudioManager.Instance.TocarSFX(somCancelarCustomizado, 0.04f);
+                else
+                    AudioManager.Instance.TocarSomCancelarItem();
+            }
+
             ResetarVisual();
         }
     }
@@ -89,7 +112,6 @@ public class SelecaoIngrediente : MonoBehaviour
         );
     }
 
-    // Chamado ao clicar novamente para desmarcar ou quando o ReceitaManager finaliza o pedido
     public void ResetarVisual()
     {
         selecionado = false;

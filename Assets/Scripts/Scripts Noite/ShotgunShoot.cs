@@ -46,7 +46,8 @@ public class ShotgunShoot : MonoBehaviour
     [Tooltip("Velocidade de cada ciclo de piscada (em segundos).")]
     public float velocidadePiscarRecarga = 0.32f;
 
-    [Header("Áudio (Opcional)")]
+    [Header("Áudio (Opcional - se vazio, usa o AudioManager)")]
+    public AudioClip somTiro;
     public AudioClip somRecarga;
 
     [Header("Shotgun Spread")]
@@ -175,6 +176,14 @@ public class ShotgunShoot : MonoBehaviour
         balasAtuais = Mathf.Max(0, balasAtuais - 1);
         AtualizarHUDMunicao(animarPulso: true);
 
+        if (AudioManager.Instance != null)
+        {
+            if (somTiro != null)
+                AudioManager.Instance.TocarSFX(somTiro, 0.05f);
+            else
+                AudioManager.Instance.TocarSomTiroProtagonista();
+        }
+
         MaosUIManager gerenciadorMaos = maosUI != null ? maosUI : MaosUIManager.Instancia;
         if (gerenciadorMaos != null)
         {
@@ -236,16 +245,15 @@ public class ShotgunShoot : MonoBehaviour
         if (tweenDelayTextoRecarga.isAlive) tweenDelayTextoRecarga.Stop();
         tweenDelayTextoRecarga = Tween.Delay(atraso, MostrarTextoRecarregando);
 
-        if (somRecarga != null && AudioManager.Instance != null)
+        Tween.Delay(atraso + duracaoDescerMaos * 0.5f, () =>
         {
-            Tween.Delay(atraso + duracaoDescerMaos * 0.5f, () =>
-            {
-                if (AudioManager.Instance != null)
-                {
-                    AudioManager.Instance.TocarSFX(somRecarga);
-                }
-            });
-        }
+            if (!recarregando || AudioManager.Instance == null) return;
+
+            if (somRecarga != null)
+                AudioManager.Instance.TocarSFX(somRecarga, 0.03f);
+            else
+                AudioManager.Instance.TocarSomRecarregarArma();
+        });
 
         MaosUIManager gerenciadorMaos = maosUI != null ? maosUI : MaosUIManager.Instancia;
         if (gerenciadorMaos != null)

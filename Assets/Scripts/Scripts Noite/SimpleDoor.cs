@@ -22,7 +22,7 @@ public class SimpleDoor : MonoBehaviour
     [Tooltip("0.5 exige que o jogador esteja olhando na direção da porta (~60°).")]
     [SerializeField] [Range(0f, 1f)] private float precisaoDeFrente = 0.5f;
 
-    [Header("Áudio (Opcional)")]
+    [Header("Áudio (Opcional - se vazio, usa Som Abrir Porta do AudioManager)")]
     [SerializeField] private AudioClip openSound;
     [SerializeField] private float soundVolume = 1f;
 
@@ -84,7 +84,6 @@ public class SimpleDoor : MonoBehaviour
         Vector3 localSize = solidCollider != null ? solidCollider.size : Vector3.one;
         Vector3 lossyScale = transform.lossyScale;
 
-        // Calcula os 3 vetores do collider no espaço do mundo
         Vector3[] eixosMundo = new Vector3[3]
         {
             transform.right * (localSize.x * Mathf.Abs(lossyScale.x)),
@@ -92,8 +91,6 @@ public class SimpleDoor : MonoBehaviour
             transform.forward * (localSize.z * Mathf.Abs(lossyScale.z))
         };
 
-        // Projeta no chão (plano XZ) para descobrir qual eixo é a largura e qual é a espessura,
-        // independente de rotações (-90, 0, -90) vindas do arquivo 3D.
         int indiceLargura = 0;
         int indiceEspessura = 1;
         float maiorLargura = -1f;
@@ -123,7 +120,6 @@ public class SimpleDoor : MonoBehaviour
         if (widthAxis.sqrMagnitude < 0.001f) widthAxis = Vector3.right;
         if (normalAxis.sqrMagnitude < 0.001f) normalAxis = Vector3.forward;
 
-        // Usa o centro real do BoxCollider em vez do pivô deslocado da malha 3D
         centroPorta = solidCollider != null
             ? transform.TransformPoint(solidCollider.center)
             : transform.position;
@@ -142,14 +138,11 @@ public class SimpleDoor : MonoBehaviour
             BuscarReferenciasJogador();
         }
 
-        // 1. Verifica se o jogador está perto e virado de frente para esta porta
         if (VerificarJogadorDeFrente())
         {
             if (portaEmFoco == null || portaEmFoco == this)
             {
                 portaEmFoco = this;
-
-                // Só exibe o aviso na tela se o jogador NÃO estiver correndo ou dando dash
                 MostrarAviso(!JogadorEstaCorrendo());
 
                 if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
@@ -165,7 +158,6 @@ public class SimpleDoor : MonoBehaviour
             LibertarFoco();
         }
 
-        // 2. Continua checando abertura por corrida/dash dentro da zona de trigger
         if (playerInZone != null)
         {
             CheckSpeedAndOpen(playerInZone, playerRb);
@@ -268,7 +260,6 @@ public class SimpleDoor : MonoBehaviour
 
         gameObject.layer = LayerMask.NameToLayer("Default");
 
-        // Garante que a porta abra sempre para longe do lado em que o jogador está
         Vector3 toPlayer = playerPosition - centroPorta;
         float playerSide = Vector3.Dot(normalAxis, toPlayer) >= 0f ? 1f : -1f;
         float sideMultiplier = hingeOnRight ? 1f : -1f;
@@ -293,8 +284,17 @@ public class SimpleDoor : MonoBehaviour
             Ease.OutCubic
         );
 
-        if (openSound != null)
-            AudioSource.PlayClipAtPoint(openSound, centroPorta, soundVolume);
+        AudioClip clipPorta = openSound != null
+            ? openSound
+            : (AudioManager.Instance != null ? AudioManager.Instance.somAbrirPorta : null);
+
+        if (clipPorta != null)
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.TocarSFXNoLocal(clipPorta, centroPorta, soundVolume, 0.05f);
+            else
+                AudioSource.PlayClipAtPoint(clipPorta, centroPorta, soundVolume);
+        }
     }
 
     private void MostrarAviso(bool visivel)
